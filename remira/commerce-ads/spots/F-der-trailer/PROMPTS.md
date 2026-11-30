@@ -29,6 +29,8 @@ Formate `--variant 9x16 | 16x9 | 1x1`, Sprache `--lang de | en`. `src/kit.js` is
 - Lesezeit (2,5 Wörter/s + 1 s): DE und EN ok (knappste: Tafel 1 DE 3,05/3,00 s, Schlusstafel 3,10/3,00 s, Tablet 2,70/2,60 s, Claim 3,50/3,40 s)
 - Ton (gemessen, nicht angehört): gesamt −16,1 LUFS, True Peak −1,3 dBFS; Intro −22, Trailer-Teil −16, Lösung −15,3, Ausklang −20,9 LUFS; Stille 12,87–13,5 s digital null
 - Standbilder geprüft: DE 9:16, 16:9, 1:1 (13 Zeitpunkte), EN 9:16 und 1:1 (8 Zeitpunkte); behoben: Paket landete in der Kunden-Silhouette
+- Fertige MP4s: 6 × 25,6 s; je ein Frame bei 16,9 s (Übergabe) aus allen 6 MP4s + Endkarte EN 16:9 geprüft; MP4 DE 9:16 −16,1 LUFS, Spitze −1,2 dBFS
+- Musik-Eintrag für `../SPOT-REGELN.md` (Tabelle „Spot-Tempo“, vom Hauptagenten nachzutragen): F Der Trailer · 90 BPM Half-Time C-Moll → 120 BPM Es-Dur, Toms/Booms + Marimba-Plucks
 - 9:16: alles Wichtige zwischen y 230 und 1660; 16:9: alles innerhalb der Letterbox (y 138–942)
 
 ## Offen
