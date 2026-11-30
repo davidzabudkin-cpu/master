@@ -1,21 +1,22 @@
-// Alle Bildtexte DE/EN (Vorschlag, vor Veröffentlichung von Marketing freigeben). Akzent mit *…*, Zeilenumbruch mit \n.
-// Grundlage remira.com: „Isolierte und nicht synchronisierte Bestände über mehrere Kanäle“, „Overselling“, „Single-Source-of-Truth“ (Omnichannel Commerce Software).
+// Spot D „Ehrliche Stellenanzeige“: alle Bildtexte DE/EN (Vorschlag, vor Veröffentlichung von Marketing freigeben; EN eigene Übersetzung).
+// Akzent mit *…*, Zeilenumbruch mit \n (Aufgaben-Zeilen werden je Format automatisch umbrochen).
+// Grundlage remira.com: „Viele Filialen arbeiten immer noch mit getrennten Systemen für Kasse, Warenwirtschaft und Bestandsverwaltung …
+// Mitarbeitende zwischen verschiedenen Anwendungen wechseln, Informationen manuell prüfen“ (Mobile Store Management),
+// „Isolierte und nicht synchronisierte Bestände“ (Omnichannel), mobiles Kassieren „wodurch lange Kassenschlangen vermieden werden können“.
+// Webinar: „Vom Warenchaos zur Klarheit“, 25. Februar 2027, 10–11 Uhr, kostenfrei (/de/webinar-vom-warenchaos-zur-klarheit, nur DE).
 import { pick } from './lang.js';
 const D = {
-  hook: { de: '1 Paar.\n*2 Käufer.*', en: '1 pair.\n*2 buyers.*' },
-  tag: { de: 'Nur noch 1', en: 'Only 1 left' },
-  store: { de: 'Laden', en: 'Store' },
-  shop: { de: 'Online-Shop', en: 'Online shop' },
-  cart: { de: 'In den Warenkorb', en: 'Add to cart' },
-  sold: { de: 'VERKAUFT', en: 'SOLD' },
-  cancel: { de: 'STORNIERT', en: 'CANCELLED' },
-  agit: { de: 'Laden und Shop\nzählen *getrennt.*', en: 'Store and shop\ncount *separately.*' },
-  stock: { de: 'Bestand', en: 'Stock' },
-  sol: { de: 'Ein Bestand\nfür Laden und Shop.', en: 'One stock\nfor store and shop.' },
-  soldOut: { de: 'Ausverkauft', en: 'Sold out' },
-  realtime: { de: 'Echtzeit', en: 'Real time' },
+  wanted: { de: 'Gesucht:', en: 'Wanted:' },
+  hook: { de: 'Filialleitung (m/w/d)', en: 'Store manager' },
+  label: { de: 'Deine Aufgaben:', en: 'Your tasks:' },
+  row1: { de: 'Bestände in 3 Systemen abgleichen', en: 'Reconcile stock across 3 systems' },
+  row2: { de: 'Preise am Freitag per Hand ändern', en: 'Change prices by hand on Friday' },
+  row3: { de: 'Erklären, warum online noch verfügbar stand', en: 'Explain why online said “in stock”' },
+  row4: { de: 'Samstags die Schlange beruhigen', en: 'Calm the Saturday queue' },
+  sol: { de: 'Oder ihr gebt eurem Team\n*ein System.*', en: 'Or give your team\n*one system.*' },
   claim: { de: 'Ein Laden. Ein Bestand.\n*Ein System.*', en: 'One store. One stock.\n*One system.*' },
-  cta: { de: 'Persönliche Demo sichern', en: 'Book your personal demo' },
+  webinar: { de: 'Vom Warenchaos zur Klarheit · 25.02.2027', en: 'From chaos to clarity · 25.02.2027' },
+  cta: { de: 'Zum Webinar anmelden', en: 'Register for the webinar' },
   url: { de: 'remira.com', en: 'remira.com' }
 };
 export const S = Object.fromEntries(Object.entries(D).map(([k, v]) => [k, pick(v)]));

@@ -6,7 +6,7 @@
 // Aufruf im Projektordner (über src/render.js):
 //   node src/render.js --from 0 --to 3 --fps 30 --scale 0.5 --out cache/probe --jpg
 //   node src/render.js --out . --name "REMIRA-OMS-Erklaervideo-neu" --audio cache/audio/master.wav
-// Optionen: --from/--to (Sekunden), --fps, --scale (0–1), --out, --name, --audio (WAV oder MP4/M4A = Ton bitgenau übernehmen), --jpg, --variant, --lang (de|en)
+// Optionen: --from/--to (Sekunden), --fps, --scale (0–1), --out, --name, --audio (WAV oder MP4/M4A = Ton bitgenau übernehmen), --jpg, --variant, --lang (de|en), --cut (6 = Kurzfassung)
 // Umgebung (optional): CHROMIUM_PATH = eigener Browser, PLAYWRIGHT_DIR = Ordner mit node_modules/playwright,
 //                      FFMPEG = Pfad zu ffmpeg
 import { spawn } from 'node:child_process';
@@ -21,7 +21,7 @@ const { values: o } = parseArgs({
   options: {
     from: { type: 'string', default: '0' }, to: { type: 'string' }, fps: { type: 'string', default: '30' },
     scale: { type: 'string', default: '1' }, out: { type: 'string', default: 'cache/probe' },
-    name: { type: 'string' }, audio: { type: 'string' }, variant: { type: 'string' }, lang: { type: 'string' }, jpg: { type: 'boolean', default: false },
+    name: { type: 'string' }, audio: { type: 'string' }, variant: { type: 'string' }, lang: { type: 'string' }, cut: { type: 'string' }, jpg: { type: 'boolean', default: false },
   },
 });
 
@@ -29,6 +29,7 @@ const projekt = process.cwd();
 const quelle = path.join(projekt, 'src');
 if (!existsSync(path.join(quelle, 'index.html'))) fehler('Kein src/index.html – bitte im Projektordner starten.');
 
+if (o.cut) process.env.VIDEO_CUT = o.cut;   // Spot H: Kurzfassung --cut 6 (Zeittabelle in data.js)
 const { DURATION } = await import(pathToFileURL(path.join(quelle, 'data.js')).href);
 const von = Number(o.from), bis = Number(o.to ?? DURATION), fps = Number(o.fps), scale = Number(o.scale);
 if (![von, bis, fps, scale].every(Number.isFinite) || von < 0 || bis <= von || fps <= 0 || scale <= 0 || scale > 1)
@@ -69,7 +70,7 @@ try {
   seite.on('requestfailed', r => probleme.push('nicht geladen: ' + r.url()));
   seite.on('response', r => { if (r.status() >= 400) probleme.push(`${r.status()} ${r.url()}`); });
 
-  const parameter = new URLSearchParams({ scale: String(scale), ...(o.variant ? { variant: o.variant } : {}), ...(o.lang ? { lang: o.lang } : {}) });
+  const parameter = new URLSearchParams({ scale: String(scale), ...(o.variant ? { variant: o.variant } : {}), ...(o.lang ? { lang: o.lang } : {}), ...(o.cut ? { cut: o.cut } : {}) });
   await seite.goto(`${HOST}/src/index.html?${parameter}`);
   await seite.waitForFunction(() => window.__ready === true || window.__err, null, { timeout: 60_000 })
     .catch(() => fehler('Szene wurde nicht bereit: ' + probleme.join(' | ')));

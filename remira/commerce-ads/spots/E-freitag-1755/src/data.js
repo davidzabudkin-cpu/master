@@ -1,25 +1,25 @@
-// Spot A „Das letzte Paar“: eine Quelle für alle Zeitpunkte (Bild in main.js, Ton über tools/dump_cues.mjs → plan/cues.json → tools/mix.py).
+// Spot E „Freitag, 17:55“: eine Quelle für alle Zeitpunkte (Bild in main.js, Ton über tools/dump_cues.mjs → plan/cues.json → tools/mix.py).
 // Muster: Text zeigen → Lesezeit → Bild-Ereignis → nächstes Ereignis (nie zwei Bewegungen gleichzeitig).
-// Musik 123,8 BPM: Beat-Raster ab dem ersten Kick (2,7 s); Ring landet auf Beat 13 (9,0 s), Logo auf Beat 21 (12,88 s).
-export const BPM = 123.8, BEAT = 60 / BPM, DROP0 = 2.7;
-export const DURATION = 17.3, FPS = 30;
+// Musik 118 BPM: Beat-Raster ab dem ersten Kick („Ab morgen.“); Ring landet auf Beat 12 (8,2 s), Logo auf Beat 22 (13,29 s).
+export const BPM = 118, BEAT = 60 / BPM, DROP0 = 8.2 - 12 * 60 / 118;   // ≈ 2,098 s
+const b = k => +(DROP0 + k * BEAT).toFixed(3);
+export const FPS = 30;
 export const T = {
-  // Hook: Karton mit „Nur noch 1“, Satz, dann Laden und Online-Shop nacheinander
-  box: .1, tag: .35, hook: .45, store: 1.2, shop: 1.6,
-  // Doppelverkauf: Karton geht in den Laden → „Verkauft“; Tipp im Shop → „Verkauft“; Shop-Verkauf wird storniert
-  fly: [2.7, 3.2], sold1: 3.2, tap: 3.55, sold2: 3.75, cancel: 4.3, hookOut: 4.6,
-  // Problem: Satz → Bestandszähler (0 gegen 1) → Bewertung fällt
-  agit: 4.95, count: 5.8, stars: [6.7, 7.5], agitOut: 8.0, dim: 8.0,
-  // Wendung: Ring fliegt ein (Riser), landet auf Beat 13, verbindet Laden und Shop
-  ring: [8.2, 9.0], links: [9.0, 9.5], undim: 9.0,
-  // Lösung: Satz → Impuls Laden → Ring → Shop, Shop zeigt sofort „Ausverkauft“, Zähler synchron → Chip „Echtzeit“
-  sol: 9.0, pulse: [10.6, 11.2], sync: 11.2, chip: 11.6, solOut: 12.45,
-  // Endkarte: Ring fährt ins Original-Logo
-  end: 12.88
+  // Hook: Uhr, Satz Zeile für Zeile, Kacheln ploppen nach „12 Filialen.“ nacheinander auf
+  clock: .1, hook1: .5, hook2: 1.0, tiles: [1.35, 1.95], hook3: b(0), hookOut: 4.0,
+  // Problem: Satz → Etikett → Rotstift-Kreis → neuer Preis per Hand → Stapel „× 12“ → Telefone → Kasse mit altem Preis
+  agit: 4.25, tag: 4.85, pen: [5.15, 5.45], penNew: 5.5, stack: 5.75, phones: [6.05, 6.6], till: 6.8, tillErr: 6.95, agitOut: 7.45, dim: 7.45,
+  // Wendung: Ring fliegt in die Mitte (Zentrale), landet auf Beat 12
+  ring: [7.6, b(12)], undim: b(12),
+  // Lösung: Satz → Preis-Chip → einmal geändert → Welle im Uhrzeigersinn über alle 12 Kacheln
+  sol: b(12), price: 9.3, change: 9.75, wave: [10.25, 11.45], solOut: 12.85,
+  // Endkarte
+  end: b(22)
 };
-// Texte mit Zeitfenster (für die Lesezeit-Prüfung: 2,5 Wörter/s + 1 s)
+export const DURATION = 17.6;
+// Texte mit Zeitfenster (Lesezeit-Prüfung: 2,5 Wörter/s + 1 s)
 export const TX = {
-  hook: [T.hook, T.hookOut, 'hook'],
+  hook: [T.hook1, T.hookOut, 'hook'],
   agit: [T.agit, T.agitOut, 'agit'],
   sol: [T.sol, T.solOut, 'sol'],
   claim: [T.end + .9, DURATION, 'claim']

@@ -1,19 +1,19 @@
-// Alle Bildtexte DE/EN (Vorschlag, vor Veröffentlichung von Marketing freigeben). Akzent mit *…*, Zeilenumbruch mit \n.
-// Grundlage remira.com: „Isolierte und nicht synchronisierte Bestände über mehrere Kanäle“, „Overselling“, „Single-Source-of-Truth“ (Omnichannel Commerce Software).
+// Alle Bildtexte DE/EN (Vorschlag, vor Veröffentlichung von Marketing freigeben; EN eigene Übersetzung, vor Freigabe prüfen).
+// Akzent mit *…*, Zeilenumbruch mit \n (9:16 und 1:1 zweizeilig, 16:9 einzeilig).
+// Grundlage remira.com: App für Mobile Store Management mit „Omnichannel-Services (… Click & Reserve, Click & Collect)“,
+// nutzbar „auf Tablets, Smartphones …“; OMS mit „Integriertes Lagerverwaltungssystem“. Lagerplatz „Regal B3“ ist ein Beispiel im Bild, keine Produktaussage.
 import { pick } from './lang.js';
 const D = {
-  hook: { de: '1 Paar.\n*2 Käufer.*', en: '1 pair.\n*2 buyers.*' },
-  tag: { de: 'Nur noch 1', en: 'Only 1 left' },
-  store: { de: 'Laden', en: 'Store' },
-  shop: { de: 'Online-Shop', en: 'Online shop' },
-  cart: { de: 'In den Warenkorb', en: 'Add to cart' },
-  sold: { de: 'VERKAUFT', en: 'SOLD' },
-  cancel: { de: 'STORNIERT', en: 'CANCELLED' },
-  agit: { de: 'Laden und Shop\nzählen *getrennt.*', en: 'Store and shop\ncount *separately.*' },
-  stock: { de: 'Bestand', en: 'Stock' },
-  sol: { de: 'Ein Bestand\nfür Laden und Shop.', en: 'One stock\nfor store and shop.' },
-  soldOut: { de: 'Ausverkauft', en: 'Sold out' },
-  realtime: { de: 'Echtzeit', en: 'Real time' },
+  t1: { de: 'Sie hatte nur\neinen Auftrag.', en: 'She had\none job.' },
+  t2: { de: 'Click & *Collect.*', en: 'Click & *Collect.*' },
+  t3: { de: 'Das Paket:\n*unauffindbar.*', en: 'The parcel:\n*missing.*' },
+  t4: { de: 'Die Kundin:\n*wartet.*', en: 'The customer:\n*waiting.*' },
+  pickup: { de: 'Abholung', en: 'Pickup' },
+  location: { de: 'Lagerplatz', en: 'Location' },
+  shelf: { de: 'Regal B3', en: 'Shelf B3' },
+  tabletRead: { de: 'Abholung Lagerplatz Regal B3', en: 'Pickup Location Shelf B3' },   // nur für die Lesezeit-Prüfung (alles, was auf dem Tablet steht)
+  done: { de: 'Abgeholt', en: 'Collected' },
+  t5: { de: 'Click & Collect,\n*das funktioniert.*', en: 'Click & Collect,\n*done right.*' },
   claim: { de: 'Ein Laden. Ein Bestand.\n*Ein System.*', en: 'One store. One stock.\n*One system.*' },
   cta: { de: 'Persönliche Demo sichern', en: 'Book your personal demo' },
   url: { de: 'remira.com', en: 'remira.com' }

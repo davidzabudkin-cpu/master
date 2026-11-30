@@ -1,26 +1,48 @@
-// Spot A „Das letzte Paar“: eine Quelle für alle Zeitpunkte (Bild in main.js, Ton über tools/dump_cues.mjs → plan/cues.json → tools/mix.py).
-// Muster: Text zeigen → Lesezeit → Bild-Ereignis → nächstes Ereignis (nie zwei Bewegungen gleichzeitig).
-// Musik 123,8 BPM: Beat-Raster ab dem ersten Kick (2,7 s); Ring landet auf Beat 13 (9,0 s), Logo auf Beat 21 (12,88 s).
-export const BPM = 123.8, BEAT = 60 / BPM, DROP0 = 2.7;
-export const DURATION = 17.3, FPS = 30;
-export const T = {
-  // Hook: Karton mit „Nur noch 1“, Satz, dann Laden und Online-Shop nacheinander
-  box: .1, tag: .35, hook: .45, store: 1.2, shop: 1.6,
-  // Doppelverkauf: Karton geht in den Laden → „Verkauft“; Tipp im Shop → „Verkauft“; Shop-Verkauf wird storniert
-  fly: [2.7, 3.2], sold1: 3.2, tap: 3.55, sold2: 3.75, cancel: 4.3, hookOut: 4.6,
-  // Problem: Satz → Bestandszähler (0 gegen 1) → Bewertung fällt
-  agit: 4.95, count: 5.8, stars: [6.7, 7.5], agitOut: 8.0, dim: 8.0,
-  // Wendung: Ring fliegt ein (Riser), landet auf Beat 13, verbindet Laden und Shop
-  ring: [8.2, 9.0], links: [9.0, 9.5], undim: 9.0,
-  // Lösung: Satz → Impuls Laden → Ring → Shop, Shop zeigt sofort „Ausverkauft“, Zähler synchron → Chip „Echtzeit“
-  sol: 9.0, pulse: [10.6, 11.2], sync: 11.2, chip: 11.6, solOut: 12.45,
-  // Endkarte: Ring fährt ins Original-Logo
-  end: 12.88
-};
-// Texte mit Zeitfenster (für die Lesezeit-Prüfung: 2,5 Wörter/s + 1 s)
-export const TX = {
+// Spot H „Webinar · Vom Warenchaos zur Klarheit“: eine Quelle für alle Zeitpunkte (Bild in main.js, Ton über tools/dump_cues.mjs → plan/cues*.json → tools/mix.py).
+// Zwei Zeittabellen: Langfassung (15,3 s) und Kurzfassung (6,0 s, Bumper) über ?cut=6 (Renderer: --cut 6, Node: VIDEO_CUT=6).
+// Musik 105 BPM: Beat-Raster ab dem ersten Kick DROP0. Kartons landen beim Sortieren auf Achteln (Kurzfassung: Sechzehnteln).
+const q = globalThis.location ? new URLSearchParams(globalThis.location.search) : null;
+export const CUT = Number(q?.get('cut') || globalThis.process?.env?.VIDEO_CUT || 0) === 6 ? 6 : 0;
+export const BPM = 105, BEAT = 60 / BPM, FPS = 30, N_BOX = 6;
+const B = BEAT;
+
+function full() {
+  const D0 = 4 * B, E = B / 2;                                   // erster Kick 2,29 s
+  const sort = Array.from({ length: N_BOX }, (_, k) => [D0 + (k + 1) * E - .26, D0 + (k + 1) * E]);   // letzte Landung 4,0 s
+  const end = D0 + 15 * B;                                       // 10,86 s: Ring fährt ins Logo
+  return {
+    DROP0: D0, DURATION: 15.3,
+    T: {
+      fall: [.05, .1, .42],               // Kartons fallen: Start, Abstand, Dauer
+      hook: 1.0, hookOut: 4.0,            // „Warenchaos?“
+      sort,                                // Kartons sortieren sich einzeln ins Raster
+      ring: [4.0, D0 + 4 * B],            // Ring fliegt ein (Riser), landet auf Beat 4 (4,57 s)
+      lit: D0 + 4 * B,                     // Raster wird blau
+      title: 4.6,                          // Webinar-Titel
+      card: 5.7, meta: 6.0, sub: 6.55,    // Infokarte: Termin, dann Unterzeile
+      sceneOut: end - .45, end
+    }
+  };
+}
+function cut6() {
+  const D0 = 2 * B, S16 = B / 4;
+  const sort = Array.from({ length: N_BOX }, (_, k) => [D0 + (k + 1) * S16 - .13, D0 + (k + 1) * S16]);  // letzte Landung 2,0 s
+  const end = D0 + 6 * S16;                                     // 2,0 s: Ring fliegt direkt ins Logo
+  return {
+    DROP0: D0, DURATION: 6.0,
+    T: { fall: [.05, .07, .35], hook: .3, hookOut: 2.1, sort, ring: [end, end + .7], lit: null, title: null, card: null, meta: null, sub: null, sceneOut: end, end }
+  };
+}
+const TL = CUT === 6 ? cut6() : full();
+export const { DROP0, DURATION, T } = TL;
+// Texte mit Zeitfenster (Lesezeit-Prüfung: 2,5 Wörter/s + 1 s). Schlüssel = Feld in texte.js
+export const TX = CUT === 6 ? {
   hook: [T.hook, T.hookOut, 'hook'],
-  agit: [T.agit, T.agitOut, 'agit'],
-  sol: [T.sol, T.solOut, 'sol'],
+  claim: [T.end + .9, DURATION, 'cutClaim']
+} : {
+  hook: [T.hook, T.hookOut, 'hook'],
+  title: [T.title, T.sceneOut, 'title'],
+  meta: [T.meta, T.sceneOut, 'meta'],
+  sub: [T.sub, T.sceneOut, 'sub'],
   claim: [T.end + .9, DURATION, 'claim']
 };

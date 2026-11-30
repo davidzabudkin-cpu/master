@@ -1,161 +1,198 @@
-// Spot A „Das letzte Paar“ (Overselling, Omnichannel Commerce + OMS), Prototyp v1, 26.11.2026. 16,8 s, ohne Stimme.
-import { g, W, H, FMT, BLUE, GREEN, RED, ORANGE, YELLOW, GREY, SOFT, begin, withA, text, textW, capMid, glass, chip, stamp, icon, iconPath, line, ring, softGlow, endCard, endRing, mount, font } from './kit.js';
-import { T, DURATION } from './data.js';
+// Spot E „Freitag, 17:55“ (Preisänderung, Warenwirtschaft + REMIRA POS), Prototyp v1, 26.11.2026. 17,6 s, ohne Stimme.
+// Bild: 12 Filial-Kacheln als Raster 4 × 4 ohne Mitte; die Mitte ist die Bühne (Etikett → Kasse → Ring = Zentrale).
+import { g, W, H, FMT, BLUE, GREEN, RED, SOFT, begin, withA, text, textW, glass, chip, icon, iconPath, ring, softGlow, endCard, mount, font } from './kit.js';
+import { T } from './data.js';
 import { S } from './texte.js';
-import { phosphorPathFill } from './phosphor-icons-fill.js';
-import { prog, clamp, lerp, outCubic, inOutCubic, outBack } from './lib/ease.js';
+import { prog, clamp, lerp, outCubic, outBack } from './lib/ease.js';
 
-const STAR = phosphorPathFill('star');
 // ---------- Layout je Format ----------
+// col = Textspalte (Mitte x, max. Breite), clock = Digitaluhr, grid = Kachel-Raster (Mitte, Kachelgröße, Abstand)
 const LAYOUTS = {
-  // 9:16: Ring landet oben mittig (wo der Karton war), Linien laufen schräg zu den Karten (Dreieck)
-  '9x16': { hookY: 300, hookPx: 110, box: [540, 760], boxS: 400, store: [300, 1210], storeWH: [440, 400], phone: [800, 1210], phoneWH: [330, 600], countY: 1565, starsY: 1635, ring: [540, 720], ringR: 96, aStore: [300, 1000], aPhone: [800, 900], solY: 300, solPx: 92, agitPx: 92, stampPx: 46 },
-  '16x9': { hookY: 150, hookPx: 96, box: [960, 470], boxS: 300, store: [500, 640], storeWH: [420, 360], phone: [1420, 610], phoneWH: [300, 540], countY: 925, starsY: 990, ring: [960, 625], ringR: 92, aStore: [720, 625], aPhone: [1260, 625], solY: 150, solPx: 80, agitPx: 80, stampPx: 40 },
-  '1x1': { hookY: 120, hookPx: 76, box: [500, 360], boxS: 220, store: [270, 630], storeWH: [340, 300], phone: [810, 615], phoneWH: [250, 450], countY: 895, starsY: 955, ring: [557, 620], ringR: 64, aStore: [450, 620], aPhone: [675, 620], solY: 120, solPx: 62, agitPx: 60, stampPx: 34 }
+  '9x16': { col: [540, 940], clock: [540, 330], clockWH: [480, 200], dayPx: 34, timePx: 128, textY: 560, textPx: 84, grid: [540, 1237, 180, 18] },
+  '16x9': { col: [500, 720], clock: [500, 250], clockWH: [440, 190], dayPx: 32, timePx: 120, textY: 470, textPx: 76, grid: [1370, 540, 176, 18] },
+  '1x1': { col: [255, 420], clock: [255, 250], clockWH: [340, 150], dayPx: 26, timePx: 92, textY: 410, textPx: 58, grid: [772, 540, 118, 12] }
 };
 const L = LAYOUTS[FMT] || LAYOUTS['9x16'];
-// Hook steht in 16:9 und 1:1 einzeilig, in 9:16 zweizeilig
-const oneLine = s => FMT === '9x16' ? s : s.replace('\n', ' ');
+const [GX, GY, TILE, GAP] = L.grid, STEP = TILE + GAP, HOLE = 2 * TILE + GAP;
 const DIM = .28;
 const dimAt = t => 1 - (1 - DIM) * (prog(t, T.dim, T.dim + .35) - prog(t, T.undim, T.undim + .4));
 
-// ---------- Schuhkarton (Vektor) ----------
-function shoeBox(x, y, s, a) {
-  if (a <= 0) return;
-  const w = s, h = s * .62, lid = h * .26;
-  g.save(); g.globalAlpha *= a; g.translate(Math.round(x), Math.round(y));
-  g.beginPath(); g.roundRect(-w / 2, -h / 2 + lid * .55, w, h - lid * .55, 10); g.fillStyle = '#16263A'; g.fill(); g.lineWidth = 3; g.strokeStyle = 'rgba(255,255,255,.75)'; g.stroke();
-  g.beginPath(); g.roundRect(-w / 2 - 8, -h / 2, w + 16, lid, 8); g.fillStyle = ORANGE; g.fill();
-  g.restore();
-  withA(a, () => icon('sneaker', x, y + lid * .35, s * .42, 1, '#fff'));
-}
-// ---------- Laden-Karte ----------
-function store(t, a) {
-  const [x, y] = L.store, [w, h] = L.storeWH, u = prog(t, T.store, T.store + .5);
-  if (u <= 0 || a <= 0) return;
-  withA(a * clamp(u * 2), () => {
-    const e = u >= 1 ? 1 : outBack(u, 1.4); g.save(); g.translate(x, y); g.scale(e, e); g.translate(-x, -y);
-    glass(x, y, w, h, 24, 1);
-    icon('storefront', x, y - h * .1, h * .42, 1, '#fff');
-    text(S.store, x, y + h * .3, Math.round(h * .12), t, T.store, { st: 0 });
-    g.restore();
-  });
-}
-// ---------- Smartphone mit Shop ----------
-function phone(t, a, state) {
-  const [x, y] = L.phone, [w, h] = L.phoneWH, u = prog(t, T.shop, T.shop + .5);
-  if (u <= 0 || a <= 0) return;
-  withA(a * clamp(u * 2), () => {
-    const e = u >= 1 ? 1 : outBack(u, 1.4); g.save(); g.translate(x, y); g.scale(e, e); g.translate(-x, -y);
-    g.beginPath(); g.roundRect(Math.round(x - w / 2), Math.round(y - h / 2), w, h, 36); g.fillStyle = '#0B1522'; g.fill(); g.lineWidth = 4; g.strokeStyle = 'rgba(255,255,255,.8)'; g.stroke();
-    g.beginPath(); g.roundRect(Math.round(x - w * .12), Math.round(y - h / 2 + 14), Math.round(w * .24), 10, 5); g.fillStyle = 'rgba(255,255,255,.35)'; g.fill();
-    text(S.shop, x, y - h * .36, Math.round(w * .085), t, T.shop, { st: 0, col: SOFT, w: 600 });
-    icon('sneaker', x, y - h * .13, w * .5, 1, '#fff');
-    const px = Math.max(26, Math.round(w * .088)), by = y + h * .3, bw = w * .8, bh = px * 2.2;
-    if (state.soldOut > 0) {
-      // nach der Synchronisierung: Shop zeigt sofort „Ausverkauft“ (grauer Button)
-      withA(1 - state.soldOut, () => { text(S.tag, x, y + h * .1, px, t, T.shop, { st: 0, col: ORANGE }); });
-      withA(state.soldOut, () => { text(S.soldOut, x, y + h * .1, px, t, T.shop, { st: 0, col: GREY }); });
-    } else text(S.tag, x, y + h * .1, px, t, T.shop, { st: 0, col: ORANGE });
-    const press = state.press;
-    g.save(); g.translate(x, by); g.scale(1 - .06 * press, 1 - .06 * press);
-    g.beginPath(); g.roundRect(-bw / 2, -bh / 2, bw, bh, bh / 2); g.fillStyle = state.soldOut > .5 ? 'rgba(168,168,168,.35)' : BLUE; g.fill(); g.restore();
-    // Button-Text auf die Button-Breite einpassen (lange Übersetzungen)
-    const btn = state.soldOut > .5 ? S.soldOut : S.cart, bpx = Math.min(px, Math.floor(px * bw * .84 / textW(btn, px)));
-    text(btn, x, by, bpx, t, T.shop, { st: 0 });
-    g.restore();
-  });
-}
-function counter(x, y, n, col, u, t, t0, iconName = null) {
-  if (u <= 0) return;
-  const px = FMT === '9x16' ? 46 : FMT === '1x1' ? 34 : 38, str = `${S.stock}: ${n}`;
-  withA(clamp(u * 2), () => {
-    const tw = textW(str, px), iw = iconName ? px * 1.1 : 0, gap = iconName ? px * .35 : 0, x0 = Math.round(x - (tw + iw + gap) / 2);
-    if (iconName) icon(iconName, x0 + iw / 2, y + capMid(px), iw, 1, col, iconName === 'check');
-    text(str, x0 + iw + gap, y, px, t, t0, { align: 'left', col, st: 0 });
-  });
-}
-function stars(t, a) {
-  const [x0, x1] = T.stars; if (t < x0 - .4 || a <= 0) return;
-  const n = 5, sz = FMT === '9x16' ? 48 : 36, gap = sz * 1.15, cx = L.phone[0], y = L.starsY, ap = prog(t, x0 - .4, x0);
-  withA(a * ap, () => {
-    for (let k = 0; k < n; k++) {
-      const x = cx + (k - (n - 1) / 2) * gap;
-      // von rechts nach links werden 3 Sterne grau: Bewertung fällt von 5 auf 2
-      const off = k >= 2 ? prog(t, x0 + (4 - k) * .25, x0 + (4 - k) * .25 + .2) : 0;
-      iconPath(STAR, x, y, sz, off > .5 ? 'rgba(168,168,168,.45)' : YELLOW);
+// ---------- Text einpassen ----------
+// 9:16: Umbrüche aus texte.js; 16:9 und 1:1: zusätzlich auf die Spaltenbreite umbrechen. Akzente (*…*) über Zeilen hinweg erhalten.
+function fit(str, px, maxW = L.col[1]) {
+  const wrap = p => {
+    const out = [];
+    for (const line of str.split('\n')) {
+      if (FMT === '9x16') { out.push(line); continue; }
+      let cur = '';
+      for (const wd of line.split(' ')) { const tryL = cur ? cur + ' ' + wd : wd; if (cur && textW(tryL, p) > maxW) { out.push(cur); cur = wd; } else cur = tryL; }
+      out.push(cur);
     }
+    // offener Akzent am Zeilenende → schließen und in der nächsten Zeile wieder öffnen
+    for (let i = 0; i < out.length - 1; i++) if ((out[i].split('*').length - 1) % 2) { out[i] += '*'; out[i + 1] = '*' + out[i + 1]; }
+    return out;
+  };
+  let p = px, lines = wrap(p);
+  while (Math.max(...lines.map(l => textW(l, p))) > maxW && p > 20) { p -= 2; lines = wrap(p); }
+  return { s: lines.join('\n'), px: p, n: lines.length };
+}
+// Hook: drei Zeilen mit gemeinsamer Größe, jede erscheint einzeln
+const HOOK = (() => { const ls = [S.hook1, S.hook2, S.hook3]; let p = L.textPx; while (Math.max(...ls.map(l => textW(l, p))) > L.col[1]) p -= 2; return { ls, px: p }; })();
+const AGIT = fit(S.agit, L.textPx), SOL = fit(S.sol, L.textPx);
+
+// ---------- Kacheln ----------
+// Uhrzeigersinn ab oben links (Zeile, Spalte); die 2 × 2 in der Mitte bleiben frei
+const CW = [[0, 0], [0, 1], [0, 2], [0, 3], [1, 3], [2, 3], [3, 3], [3, 2], [3, 1], [3, 0], [2, 0], [1, 0]];
+const POS = CW.map(([r, c]) => [GX + (c - 1.5) * STEP, GY + (r - 1.5) * STEP]);
+const APPEAR = CW.map(([r, c]) => [0, 1, 2, 3, 4, 7, 11, 10, 9, 8, 6, 5][CW.findIndex(([rr, cc]) => rr === r && cc === c)]); // Lesereihenfolge (zeilenweise)
+const PHONE = [5, 0, 9, 2, 7, 11, 3, 10, 1, 6, 4, 8];   // Telefone klingeln ungeordnet
+const at = (span, k) => span[0] + k * (span[1] - span[0]) / 12;
+
+function badge(x, y, r, u, fill, draw) {
+  if (u <= 0) return; const e = u >= 1 ? 1 : outBack(clamp(u), 1.6);
+  g.save(); g.translate(Math.round(x), Math.round(y)); g.scale(e, e); g.globalAlpha *= clamp(u * 2);
+  g.beginPath(); g.arc(0, 0, r, 0, 7); g.fillStyle = fill; g.fill(); draw(); g.restore();
+}
+function tile(i, t) {
+  const [x, y] = POS[i], ta = at(T.tiles, APPEAR[i]), u = prog(t, ta, ta + .3);
+  if (u <= 0) return;
+  const tw = at(T.wave, i), blue = prog(t, tw, tw + .25), tp = at(T.phones, PHONE.indexOf(i)), ph = prog(t, tp, tp + .25);
+  const e = u >= 1 ? 1 + .07 * Math.sin(Math.PI * blue) : outBack(u, 1.5);
+  withA(clamp(u * 2), () => {
+    g.save(); g.translate(x, y); g.scale(e, e); g.translate(-x, -y);
+    glass(x, y, TILE, TILE, TILE * .14, 1);
+    if (blue > 0) {
+      g.save(); g.beginPath(); g.roundRect(Math.round(x - TILE / 2), Math.round(y - TILE / 2), TILE, TILE, TILE * .14);
+      g.fillStyle = `rgba(65,182,230,${.22 * blue})`; g.fill(); g.globalAlpha *= blue; g.lineWidth = 3; g.strokeStyle = BLUE; g.stroke(); g.restore();
+    }
+    icon('storefront', x, y - TILE * .1, TILE * .42, 1, '#fff');
+    if (blue > 0) text(S.priceNew, x, y + TILE * .28, Math.round(TILE * .15), t, tw, { st: 0, col: '#fff' });
+    g.restore();
+  });
+  // Plaketten oben rechts: Telefon (rot, Problem) → Häkchen (grün, Lösung)
+  const bx = x + TILE * .31, by = y - TILE * .31, br = TILE * .15;
+  withA(1 - blue, () => {
+    badge(bx, by, br, ph, RED, () => iconPath(ICON_PHONE, 0, 0, br * 1.25, '#fff'));
+    const rr = prog(t, tp, tp + .5);
+    if (rr > 0 && rr < 1) { g.save(); g.globalAlpha *= (1 - rr) * .8; g.strokeStyle = RED; g.lineWidth = 3; g.beginPath(); g.arc(bx, by, br * (1 + .9 * outCubic(rr)), 0, 7); g.stroke(); g.restore(); }
+  });
+  badge(bx, by, br, blue, GREEN, () => icon('check', 0, 0, br * 1.15, 1, '#fff', true));
+}
+let ICON_PHONE = null;
+{ const { phosphorPath } = await import('./phosphor-icons.js'); ICON_PHONE = phosphorPath('phone-call'); }
+
+// ---------- Bühne in der Mitte ----------
+const TAG = { x: GX, y: GY - HOLE * .1, w: HOLE * .66, h: HOLE * .34 };
+function tagShape(x, y, w, h) {
+  const n = h * .38; g.beginPath();
+  g.moveTo(x - w / 2 + n, y - h / 2); g.lineTo(x + w / 2 - 10, y - h / 2); g.quadraticCurveTo(x + w / 2, y - h / 2, x + w / 2, y - h / 2 + 10);
+  g.lineTo(x + w / 2, y + h / 2 - 10); g.quadraticCurveTo(x + w / 2, y + h / 2, x + w / 2 - 10, y + h / 2); g.lineTo(x - w / 2 + n, y + h / 2); g.lineTo(x - w / 2, y); g.closePath();
+}
+function priceTag(x, y, a) {
+  if (a <= 0) return; const { w, h } = TAG;
+  g.save(); g.globalAlpha *= a; tagShape(x, y, w, h); g.fillStyle = '#16263A'; g.fill(); g.lineWidth = 3; g.strokeStyle = 'rgba(255,255,255,.75)'; g.stroke();
+  g.beginPath(); g.arc(x - w / 2 + h * .36, y, h * .075, 0, 7); g.stroke(); g.restore();
+}
+function stage(t) {
+  const { x, y, w, h } = TAG, px = Math.round(h * .3);
+  // Etikett: erscheint → Rotstift-Kreis → neuer Preis per Hand → Stapel „× 12“; blendet vor der Kasse aus
+  const u = prog(t, T.tag, T.tag + .35), out = 1 - prog(t, T.till - .3, T.till - .05);
+  const focus = 1 - (1 - DIM) * prog(t, T.phones[0] - .15, T.phones[0] + .1);
+  withA(out * focus, () => {
+    const su = prog(t, T.stack, T.stack + .3), d = HOLE * .04;
+    for (const k of [2, 1]) withA(su * (k === 2 ? .55 : .8), () => priceTag(x - d * k, y - d * k, 1));
+    const e = u >= 1 ? 1 : outBack(u, 1.4);
+    g.save(); g.translate(x, y); g.scale(e, e); g.translate(-x, -y);
+    priceTag(x, y, clamp(u * 2));
+    const ox = x + h * .16;
+    if (u > 0) text(S.priceOld, ox, y, px, t, T.tag, { st: 0 });
+    g.restore();
+    // Rotstift-Kreis um den alten Preis (einmal gezeichnet, steht dann still)
+    const pe = prog(t, ...T.pen);
+    if (pe > 0) {
+      const rx = textW(S.priceOld, px) / 2 + h * .14, ry = h * .36, a0 = -2.2, a1 = a0 + Math.PI * 2.12 * outCubic(pe);
+      g.save(); g.strokeStyle = RED; g.lineWidth = Math.max(4, HOLE * .014); g.lineCap = 'round'; g.beginPath();
+      for (let a = a0; a <= a1; a += .04) { const k = 1 + .045 * Math.sin(3 * a + .7); const xx = ox + Math.cos(a) * rx * k, yy = y + Math.sin(a) * ry * k - .5 * (a - a0); a === a0 ? g.moveTo(xx, yy) : g.lineTo(xx, yy); }
+      g.stroke(); g.restore();
+    }
+    // neuer Preis per Hand (rot, leicht schräg) unter dem Etikett
+    const nu = prog(t, T.penNew, T.penNew + .25);
+    if (nu > 0) { g.save(); g.translate(Math.round(x + w * .1), Math.round(y + h / 2 + px * .95)); g.rotate(-.07); text(S.penNew, 0, 0, Math.round(px * 1.05), t, T.penNew, { st: 0, col: RED, w: 800 }); g.restore(); }
+    // Stapel: Chip „× 12“ oben rechts
+    chip('× 12', x + w * .42, y - h / 2 - d * 2 - Math.max(22, HOLE * .06) * .4, Math.max(22, Math.round(HOLE * .068)), su, { fill: RED });
+  });
+  // Kasse: zeigt den alten Preis → wird rot (Fehler); blendet aus, wenn der Ring kommt
+  const ku = prog(t, T.till, T.till + .35), kout = 1 - prog(t, T.ring[0], T.ring[0] + .3);
+  if (ku > 0 && kout > 0) withA(kout * clamp(ku * 2), () => {
+    const cw = HOLE * .64, ch = HOLE * .62, cy = GY, e = ku >= 1 ? 1 : outBack(ku, 1.4), err = prog(t, T.tillErr, T.tillErr + .2);
+    g.save(); g.translate(GX, cy); g.scale(e, e); g.translate(-GX, -cy);
+    glass(GX, cy, cw, ch, 22, 1);
+    icon('cash-register', GX, cy - ch * .17, ch * .4, 1, '#fff');
+    const dw = cw * .8, dh = ch * .28, dy = cy + ch * .23;
+    g.beginPath(); g.roundRect(Math.round(GX - dw / 2), Math.round(dy - dh / 2), Math.round(dw), Math.round(dh), 10); g.fillStyle = '#0B1522'; g.fill();
+    g.lineWidth = 3; g.strokeStyle = err > 0 ? `rgba(245,61,71,${err})` : 'rgba(255,255,255,.3)'; g.stroke();
+    const ppx = Math.min(Math.round(ch * .16), Math.floor(Math.round(ch * .16) * dw * .82 / textW(S.priceOld, Math.round(ch * .16))));
+    withA(1 - err, () => text(S.priceOld, GX, dy, ppx, t, T.till, { st: 0 }));
+    withA(err, () => text(S.priceOld, GX, dy, ppx, t, T.till, { st: 0, col: RED }));
+    g.restore();
+    const br = HOLE * .065;
+    badge(GX + cw / 2 - br * .3, cy - ch / 2 + br * .3, br, err, RED, () => iconPath(ICON_WARN, 0, 0, br * 1.4, '#fff'));
+  });
+}
+let ICON_WARN = null;
+{ const { phosphorPath } = await import('./phosphor-icons.js'); ICON_WARN = phosphorPath('warning-circle'); }
+
+// ---------- Ring (Zentrale) + Preis-Chip ----------
+const RING = { x: GX, y: GY - HOLE * .1, r: Math.round(HOLE * .2) };
+function priceChip(t) {
+  const y = GY + HOLE * .3, px = Math.max(24, Math.round(HOLE * .085));
+  const u = prog(t, T.price, T.price + .3), sp = prog(t, T.change, T.change + .15), sw = prog(t, T.change + .15, T.change + .4);
+  withA(1 - sw, () => {
+    const w = chip(S.priceOld, GX, y, px, u, { fill: 'rgba(255,255,255,.16)' });
+    if (sp > 0 && w) { g.save(); g.strokeStyle = RED; g.lineWidth = 4; g.lineCap = 'round'; g.beginPath(); g.moveTo(GX - w * .36, y); g.lineTo(GX - w * .36 + w * .72 * sp, y); g.stroke(); g.restore(); }
+  });
+  chip(S.priceNew, GX, y, px, sw, { fill: BLUE });
+  // kurzer Lichtimpuls am Ring bei der Änderung
+  const f = prog(t, T.change + .15, T.change + .6); if (f > 0 && f < 1) softGlow(RING.x, RING.y, RING.r * 2.6, '65,182,230', .5 * (1 - f));
+}
+
+// ---------- Uhr ----------
+function clock(t) {
+  const [x, y] = L.clock, [w, h] = L.clockWH, u = prog(t, T.clock, T.clock + .4);
+  if (u <= 0) return; const e = u >= 1 ? 1 : outBack(u, 1.4);
+  withA(clamp(u * 2), () => {
+    g.save(); g.translate(x, y); g.scale(e, e); g.translate(-x, -y);
+    glass(x, y, w, h, 26, 1);
+    text(S.day, x, y - h * .29, L.dayPx, t, T.clock, { st: 0, col: SOFT, w: 700, ls: Math.round(L.dayPx * .18) });
+    text(S.time, x, y + h * .1, L.timePx, t, T.clock, { st: 0, w: 800 });
+    g.restore();
   });
 }
 
 // ---------- Bild ----------
 function draw(t) {
   begin();
-  const dim = dimAt(t), sceneA = 1 - prog(t, T.solOut, T.solOut + .4);
-  // Hook-Satz → Problem-Satz → Lösungs-Satz (je einzeln, Satz steht still)
-  text(oneLine(S.hook), W / 2, L.hookY, L.hookPx, t, T.hook, { w: 800, tOut: T.hookOut, st: .09 });
-  text(oneLine(S.agit), W / 2, L.hookY, L.agitPx, t, T.agit, { w: 800, tOut: T.agitOut, st: .06 });
-  text(oneLine(S.sol), W / 2, L.solY, L.solPx, t, T.sol, { w: 800, tOut: T.solOut, st: .06, acc: BLUE });
-
+  const dim = dimAt(t), sceneA = 1 - prog(t, T.solOut, T.solOut + .4), [cx] = L.col, lh = p => Math.round(p * 1.14);
+  // Texte (je einzeln, stehen still)
   withA(sceneA, () => {
-    // Karton: erscheint mittig mit Etikett „Nur noch 1“, fliegt dann in den Laden und verschwindet dort
-    const bu = prog(t, T.box, T.box + .45), fu = inOutCubic(prog(t, ...T.fly));
-    const bx = lerp(L.box[0], L.store[0], fu), by = lerp(L.box[1], L.store[1] - L.storeWH[1] * .1, fu), bs = L.boxS * lerp(1, .45, fu);
-    const ba = clamp(bu * 2) * (1 - prog(t, T.fly[1] - .15, T.fly[1]));
-    if (ba > 0) {
-      const e = bu >= 1 ? 1 : outBack(bu, 1.5);
-      shoeBox(bx, by, bs * e, ba);
-      const tu = prog(t, T.tag, T.tag + .35) * (1 - prog(t, T.fly[0], T.fly[0] + .2));
-      chip(S.tag, bx + bs * .42, by - bs * .36, FMT === '9x16' ? 46 : FMT === '1x1' ? 32 : 38, tu, { fill: RED });
-    }
+    const hp = HOOK.px;
+    text(HOOK.ls[0], cx, L.textY, hp, t, T.hook1, { w: 800, tOut: T.hookOut, st: .09 });
+    text(HOOK.ls[1], cx, L.textY + lh(hp), hp, t, T.hook2, { w: 800, tOut: T.hookOut, st: .09 });
+    text(HOOK.ls[2], cx, L.textY + 2 * lh(hp), hp, t, T.hook3, { w: 800, tOut: T.hookOut, st: .09, acc: RED });
+    text(AGIT.s, cx, L.textY, AGIT.px, t, T.agit, { w: 800, tOut: T.agitOut, st: .06, acc: RED });
+    text(SOL.s, cx, L.textY, SOL.px, t, T.sol, { w: 800, tOut: T.solOut, st: .06, acc: BLUE });
     withA(dim, () => {
-      store(t, 1);
-      const press = prog(t, T.tap - .12, T.tap) - prog(t, T.tap, T.tap + .15), soldOut = prog(t, T.sync, T.sync + .3);
-      phone(t, 1, { press, soldOut });
-      // Stempel: Laden „Verkauft“, Shop „Verkauft“ → „Storniert“; nach der Lösung verschwinden sie
-      const stA = 1 - prog(t, T.sol - .2, T.sol + .2), px = L.stampPx;
-      withA(stA, () => {
-        stamp(S.sold, L.store[0], L.store[1] - L.storeWH[1] / 2, px, prog(t, T.sold1, T.sold1 + .3), GREEN);
-        const c = prog(t, T.cancel, T.cancel + .3);
-        if (c <= 0) stamp(S.sold, L.phone[0], L.phone[1] - L.phoneWH[1] / 2 + px * .4, px, prog(t, T.sold2, T.sold2 + .3), GREEN, .12);
-        else stamp(S.cancel, L.phone[0], L.phone[1] - L.phoneWH[1] / 2 + px * .4, px, c, RED, .12);
-        // Tipp-Welle auf dem Button
-        const r = prog(t, T.tap, T.tap + .45);
-        if (r > 0 && r < 1) { g.save(); g.globalAlpha *= (1 - r) * .8; g.strokeStyle = '#fff'; g.lineWidth = 3; g.beginPath(); g.arc(L.phone[0], L.phone[1] + L.phoneWH[1] * .3, 20 + 70 * outCubic(r), 0, 7); g.stroke(); g.restore(); }
-      });
-      // Zähler: getrennt (0 gegen 1, rot) → synchron (0 und 0, blau mit Häkchen)
-      const cu = prog(t, T.count, T.count + .4), sy = prog(t, T.sync, T.sync + .3);
-      withA(1 - sy, () => { counter(L.store[0], L.countY, 0, '#fff', cu, t, T.count); counter(L.phone[0], L.countY, 1, RED, cu, t, T.count, 'warning-circle'); });
-      withA(sy, () => { counter(L.store[0], L.countY, 0, BLUE, 1, t, T.sync, 'check'); counter(L.phone[0], L.countY, 0, BLUE, 1, t, T.sync, 'check'); });
-      // Bewertung fällt (nur im Problem-Teil)
-      stars(t, 1 - prog(t, T.agitOut, T.agitOut + .3));
+      clock(t);
+      for (let i = 0; i < 12; i++) tile(i, t);
+      stage(t);
     });
-    // Ring fliegt von oben ein und landet zwischen Laden und Shop; Linien verbinden beide
-    const [r0, r1] = T.ring, ru = outCubic(prog(t, r0, r1));
-    if (t >= r0) {
-      const rx = L.ring[0], ry = lerp(L.ring[1] - H * .35, L.ring[1], ru);
-      const lu = prog(t, ...T.links);
-      // Linien vom Ringrand (+12 px) zu den Ankerpunkten an den Karten
-      const edge = (a) => { const dx = a[0] - rx, dy = a[1] - ry, d = Math.hypot(dx, dy); return [rx + dx / d * (L.ringR + 12), ry + dy / d * (L.ringR + 12)]; };
-      const es = edge(L.aStore), ep = edge(L.aPhone);
-      line(es[0], es[1], L.aStore[0], L.aStore[1], lu, BLUE, 5);
-      line(ep[0], ep[1], L.aPhone[0], L.aPhone[1], lu, BLUE, 5);
-      // Impuls Laden → Ring → Shop
-      const pu = prog(t, ...T.pulse);
-      if (pu > 0 && pu < 1) {
-        const path = [L.aStore, [rx, ry], L.aPhone], f = pu * 2, i = Math.min(1, Math.floor(f)), qq = f - i;
-        const px_ = lerp(path[i][0], path[i + 1][0], qq), py_ = lerp(path[i][1], path[i + 1][1], qq);
-        softGlow(px_, py_, 50, '255,255,255', .9); g.save(); g.fillStyle = '#fff'; g.beginPath(); g.arc(px_, py_, 10, 0, 7); g.fill(); g.restore();
-      }
-      // Chip „Echtzeit“ unter dem Ring
-      chip(S.realtime, rx, FMT === '9x16' ? ry - L.ringR - 58 : ry + L.ringR + 48, FMT === '9x16' ? 36 : 30, prog(t, T.chip, T.chip + .35), { fill: BLUE, iconName: null });
-    }
+    if (t >= T.undim) priceChip(t);
   });
-  // Ring außerhalb der Szenen-Blende: bleibt stehen, bis er in der Endkarte ins Logo fährt
+  // Ring fliegt von oben in die Mitte (Zentrale) und bleibt, bis er in der Endkarte ins Logo fährt
   if (t >= T.ring[0] && t < T.end) {
     const [r0, r1] = T.ring, ru = outCubic(prog(t, r0, r1)), landed = prog(t, r1, r1 + .5);
-    ring(L.ring[0], lerp(L.ring[1] - H * .35, L.ring[1], ru), L.ringR * (1 + .15 * (1 - ru)), { intro: prog(t, r0, r0 + .5), spin: (1 - ru) * 3.2, glow: .3 + .5 * (1 - landed) });
+    ring(RING.x, lerp(RING.y - H * .35, RING.y, ru), RING.r * (1 + .15 * (1 - ru)), { intro: prog(t, r0, r0 + .5), spin: (1 - ru) * 3.2, glow: .3 + .5 * (1 - landed) });
   }
-  if (t >= T.end) endCard(t, T.end, S, { x: L.ring[0], y: L.ring[1], r: L.ringR });
+  if (t >= T.end) endCard(t, T.end, S, RING);
 }
 mount(draw);

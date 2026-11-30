@@ -1,161 +1,170 @@
-// Spot A „Das letzte Paar“ (Overselling, Omnichannel Commerce + OMS), Prototyp v1, 26.11.2026. 16,8 s, ohne Stimme.
-import { g, W, H, FMT, BLUE, GREEN, RED, ORANGE, YELLOW, GREY, SOFT, begin, withA, text, textW, capMid, glass, chip, stamp, icon, iconPath, line, ring, softGlow, endCard, endRing, mount, font } from './kit.js';
-import { T, DURATION } from './data.js';
+// Spot F „Der Trailer“ (Click & Collect; OMS + Store App), Motion-Fassung v1, 26.11.2026. 25,6 s, ohne Stimme.
+// Kinotrailer-Parodie: schwarze Tafeln, je eine mit Lesezeit, danach genau ein Bild-Ereignis. 16:9 mit Letterbox-Balken.
+import { g, W, H, FMT, BLUE, RED, SOFT, begin, withA, text, textW, chip, icon, softGlow, ring, endCard, mount } from './kit.js';
+import { T, BEAT } from './data.js';
 import { S } from './texte.js';
-import { phosphorPathFill } from './phosphor-icons-fill.js';
 import { prog, clamp, lerp, outCubic, inOutCubic, outBack } from './lib/ease.js';
 
-const STAR = phosphorPathFill('star');
 // ---------- Layout je Format ----------
 const LAYOUTS = {
-  // 9:16: Ring landet oben mittig (wo der Karton war), Linien laufen schräg zu den Karten (Dreieck)
-  '9x16': { hookY: 300, hookPx: 110, box: [540, 760], boxS: 400, store: [300, 1210], storeWH: [440, 400], phone: [800, 1210], phoneWH: [330, 600], countY: 1565, starsY: 1635, ring: [540, 720], ringR: 96, aStore: [300, 1000], aPhone: [800, 900], solY: 300, solPx: 92, agitPx: 92, stampPx: 46 },
-  '16x9': { hookY: 150, hookPx: 96, box: [960, 470], boxS: 300, store: [500, 640], storeWH: [420, 360], phone: [1420, 610], phoneWH: [300, 540], countY: 925, starsY: 990, ring: [960, 625], ringR: 92, aStore: [720, 625], aPhone: [1260, 625], solY: 150, solPx: 80, agitPx: 80, stampPx: 40 },
-  '1x1': { hookY: 120, hookPx: 76, box: [500, 360], boxS: 220, store: [270, 630], storeWH: [340, 300], phone: [810, 615], phoneWH: [250, 450], countY: 895, starsY: 955, ring: [557, 620], ringR: 64, aStore: [450, 620], aPhone: [675, 620], solY: 120, solPx: 62, agitPx: 60, stampPx: 34 }
+  '9x16': {
+    px: 116, margin: 90, t1Y: 800, person: [540, 1300], personS: 300, t2Y: 880, flowY: 1200, flowX: [300, 540, 780], flowS: 190,
+    t3Y: 360, rows: [740, 1030, 1320], cols: [210, 430, 650, 870], boxS: 170, empty: [1, 2], src: [540, 2080], spotR: 150,
+    t4Y: 800, customer: [380, 1290], custS: 270, clock: [730, 1290], clockR: 125,
+    ring: [540, 440], ringR: 92, tablet: [540, 930], tabletWH: [820, 500],
+    handY: 1420, handX: [250, 830], handS: 230, pkgS: 110, chipY: 1600, chipPx: 40, t5Y: 960
+  },
+  '16x9': {
+    px: 104, margin: 180, t1Y: 420, person: [960, 715], personS: 230, t2Y: 440, flowY: 720, flowX: [760, 960, 1160], flowS: 170,
+    t3Y: 245, rows: [440, 625, 810], cols: [385, 615, 845, 1075, 1305, 1535], boxS: 135, empty: [1, 3], src: [960, 1180], spotR: 125,
+    t4Y: 420, customer: [820, 715], custS: 230, clock: [1100, 715], clockR: 105,
+    ring: [960, 255], ringR: 72, tablet: [700, 610], tabletWH: [760, 420],
+    handY: 585, handX: [1260, 1680], handS: 220, pkgS: 100, chipY: 790, chipPx: 36, t5Y: 600
+  },
+  '1x1': {
+    px: 92, margin: 80, t1Y: 380, person: [540, 775], personS: 240, t2Y: 420, flowY: 740, flowX: [340, 540, 740], flowS: 170,
+    t3Y: 175, rows: [450, 660, 870], cols: [195, 425, 655, 885], boxS: 140, empty: [1, 2], src: [540, 1200], spotR: 125,
+    t4Y: 380, customer: [400, 770], custS: 230, clock: [690, 770], clockR: 105,
+    ring: [540, 168], ringR: 62, tablet: [540, 475], tabletWH: [760, 330],
+    handY: 795, handX: [220, 860], handS: 200, pkgS: 95, chipY: 968, chipPx: 32, t5Y: 560
+  }
 };
 const L = LAYOUTS[FMT] || LAYOUTS['9x16'];
-// Hook steht in 16:9 und 1:1 einzeilig, in 9:16 zweizeilig
-const oneLine = s => FMT === '9x16' ? s : s.replace('\n', ' ');
-const DIM = .28;
-const dimAt = t => 1 - (1 - DIM) * (prog(t, T.dim, T.dim + .35) - prog(t, T.undim, T.undim + .4));
+const BAR = FMT === '16x9' ? 138 : 0;   // Letterbox (2,39:1) nur in 16:9
 
-// ---------- Schuhkarton (Vektor) ----------
-function shoeBox(x, y, s, a) {
-  if (a <= 0) return;
-  const w = s, h = s * .62, lid = h * .26;
-  g.save(); g.globalAlpha *= a; g.translate(Math.round(x), Math.round(y));
-  g.beginPath(); g.roundRect(-w / 2, -h / 2 + lid * .55, w, h - lid * .55, 10); g.fillStyle = '#16263A'; g.fill(); g.lineWidth = 3; g.strokeStyle = 'rgba(255,255,255,.75)'; g.stroke();
-  g.beginPath(); g.roundRect(-w / 2 - 8, -h / 2, w + 16, lid, 8); g.fillStyle = ORANGE; g.fill();
-  g.restore();
-  withA(a, () => icon('sneaker', x, y + lid * .35, s * .42, 1, '#fff'));
+// ---------- Tafel: großer, stillstehender Text, Schriftgröße auf die Breite begrenzt, mehrzeilig um Y zentriert ----------
+function tafel(str, Y, t, t0, o = {}) {
+  if (t < t0) return;
+  const s = FMT === '16x9' ? str.replace('\n', ' ') : str, lines = s.split('\n');
+  const widest = Math.max(...lines.map(l => textW(l, L.px, 800))), px = Math.min(L.px, Math.floor(L.px * (W - 2 * L.margin) / widest));
+  const lh = Math.round(px * 1.12);
+  text(s, W / 2, Y - (lines.length - 1) * lh / 2, px, t, t0, { w: 800, lh, st: .08, ...o });
 }
-// ---------- Laden-Karte ----------
-function store(t, a) {
-  const [x, y] = L.store, [w, h] = L.storeWH, u = prog(t, T.store, T.store + .5);
-  if (u <= 0 || a <= 0) return;
+
+// ---------- Tafel 1: Silhouette im Lichtkegel ----------
+function spotPerson(t, a) {
+  const u = prog(t, T.person, T.person + .6); if (u <= 0 || a <= 0) return;
+  const [x, y] = L.person, s = L.personS;
+  withA(a * u, () => {
+    const top = y - s * 1.05, fy = y + s * .47;
+    g.save(); const gr = g.createLinearGradient(0, top, 0, fy); gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(1, 'rgba(255,255,255,.13)');
+    g.fillStyle = gr; g.beginPath(); g.moveTo(x - s * .1, top); g.lineTo(x + s * .1, top); g.lineTo(x + s * .55, fy); g.lineTo(x - s * .55, fy); g.closePath(); g.fill();
+    g.fillStyle = 'rgba(255,255,255,.12)'; g.beginPath(); g.ellipse(x, fy, s * .55, s * .09, 0, 0, 7); g.fill(); g.restore();
+  });
+  icon('person', x, y, s, u, '#fff');
+}
+// ---------- Tafel 2: Handy → Laden ----------
+function flow(t, a) {
+  const u = prog(t, T.flow, T.flow + .5); if (u <= 0 || a <= 0) return;
+  withA(a, () => {
+    icon('device-mobile', L.flowX[0], L.flowY, L.flowS, u, '#fff');
+    icon('arrow-right', L.flowX[1], L.flowY, L.flowS * .55, u, BLUE);
+    icon('storefront', L.flowX[2], L.flowY, L.flowS, u, '#fff');
+  });
+}
+// ---------- Tafel 3: Lager mit Kartons, Taschenlampe sucht ----------
+const slot = (r, c) => [L.cols[c], L.rows[r]];
+function shelves(col, emptyCol) {
+  const s = L.boxS, x0 = L.cols[0] - s * .7, x1 = L.cols[L.cols.length - 1] + s * .7;
+  L.rows.forEach((ry, r) => {
+    g.save(); g.strokeStyle = col; g.globalAlpha *= .5; g.lineWidth = 4; g.lineCap = 'round'; g.beginPath(); g.moveTo(x0, ry + s * .58); g.lineTo(x1, ry + s * .58); g.stroke(); g.restore();
+    L.cols.forEach((cx, c) => {
+      if (r === L.empty[0] && c === L.empty[1]) {   // leeres Fach: gestrichelter Rahmen
+        g.save(); g.setLineDash([12, 10]); g.lineWidth = 3; g.strokeStyle = emptyCol; g.beginPath(); g.roundRect(Math.round(cx - s * .4), Math.round(ry - s * .4), Math.round(s * .8), Math.round(s * .8), 12); g.stroke(); g.restore();
+      } else icon('package', cx, ry, s, 1, col);
+    });
+  });
+}
+// Suchpfad des Lichtkegels: Haltepunkte (Lampe „sucht“), endet auf dem leeren Fach
+function beamTarget(u) {
+  const nc = L.cols.length, P = [slot(0, 0), slot(0, nc - 1), slot(2, 0), slot(L.empty[0], L.empty[1])];
+  const f = clamp(u) * (P.length - 1), i = Math.min(P.length - 2, Math.floor(f)), q = inOutCubic(f - i);
+  return [lerp(P[i][0], P[i + 1][0], q), lerp(P[i][1], P[i + 1][1], q) - Math.sin(q * Math.PI) * L.boxS * .25];
+}
+function warehouse(t, a) {
+  const su = prog(t, T.shelves, T.shelves + .5); if (su <= 0 || a <= 0) return;
+  const er = prog(t, T.empty, T.empty + .25);
+  withA(a * su, () => shelves('rgba(255,255,255,.2)', 'rgba(255,255,255,.18)'));
+  const bu = prog(t, T.beam[0], T.beam[0] + .12); if (bu <= 0) return;
+  const [tx, ty] = beamTarget(prog(t, ...T.beam)), [sx, sy] = L.src, R = L.spotR, ang = Math.atan2(ty - sy, tx - sx);
+  const cone = new Path2D(); cone.moveTo(sx, sy); cone.lineTo(tx - Math.sin(ang) * R, ty + Math.cos(ang) * R); cone.arc(tx, ty, R, ang + Math.PI / 2, ang - Math.PI / 2, true); cone.closePath();
+  withA(a * bu, () => {
+    g.save(); const lg = g.createLinearGradient(sx, sy, tx, ty); lg.addColorStop(0, 'rgba(255,255,255,.02)'); lg.addColorStop(1, 'rgba(255,255,255,.10)'); g.fillStyle = lg; g.fill(cone); g.restore();
+    softGlow(tx, ty, R * 1.1, '255,255,255', .16);
+    g.save(); g.clip(cone); shelves('#fff', er > 0 ? `rgba(245,61,71,${.4 + .6 * er})` : 'rgba(255,255,255,.7)'); g.restore();
+  });
+}
+// ---------- Tafel 4: Kundin + Uhr (Zeiger tickt im Beat) ----------
+function clockScene(t, a) {
+  const u = prog(t, T.clock, T.clock + .5); if (u <= 0 || a <= 0) return;
+  icon('person', L.customer[0], L.customer[1], L.custS, u, '#fff');
+  const [x, y] = L.clock, r = L.clockR, e = u >= 1 ? 1 : outBack(u, 1.4);
   withA(a * clamp(u * 2), () => {
-    const e = u >= 1 ? 1 : outBack(u, 1.4); g.save(); g.translate(x, y); g.scale(e, e); g.translate(-x, -y);
-    glass(x, y, w, h, 24, 1);
-    icon('storefront', x, y - h * .1, h * .42, 1, '#fff');
-    text(S.store, x, y + h * .3, Math.round(h * .12), t, T.store, { st: 0 });
+    g.save(); g.translate(x, y); g.scale(e, e); g.strokeStyle = '#fff'; g.lineCap = 'round';
+    g.lineWidth = 6; g.beginPath(); g.arc(0, 0, r, 0, 7); g.stroke();
+    g.lineWidth = 4; for (let k = 0; k < 12; k++) { const w = k * Math.PI / 6; g.beginPath(); g.moveTo(Math.cos(w) * r * .78, Math.sin(w) * r * .78); g.lineTo(Math.cos(w) * r * .88, Math.sin(w) * r * .88); g.stroke(); }
+    g.lineWidth = 6; g.beginPath(); g.moveTo(0, 0); g.lineTo(Math.cos(-Math.PI / 2 - .5) * r * .45, Math.sin(-Math.PI / 2 - .5) * r * .45); g.stroke();
+    // Sekundenzeiger (rot): springt auf jedem Beat einen Schritt weiter
+    const n = Math.max(0, (t - T.clock - .5) / BEAT), step = Math.floor(n) + outCubic(clamp((n % 1) / .12)), w = -Math.PI / 2 + step * Math.PI / 6;
+    g.strokeStyle = RED; g.lineWidth = 4; g.beginPath(); g.moveTo(0, 0); g.lineTo(Math.cos(w) * r * .72, Math.sin(w) * r * .72); g.stroke();
+    g.fillStyle = RED; g.beginPath(); g.arc(0, 0, 9, 0, 7); g.fill(); g.restore();
+  });
+}
+// ---------- Lösung: Tablet mit Lagerplatz ----------
+function tablet(t, a) {
+  const u = prog(t, T.tablet, T.tablet + .5); if (u <= 0 || a <= 0) return;
+  const [x, y] = L.tablet, [w, h] = L.tabletWH, pu = prog(t, T.pin, T.pin + .35);
+  withA(a * clamp(u * 2), () => {
+    const e = u >= 1 ? 1 : outBack(u, 1.3); g.save(); g.translate(x, y); g.scale(e, e); g.translate(-x, -y);
+    g.beginPath(); g.roundRect(Math.round(x - w / 2), Math.round(y - h / 2), w, h, 34); g.fillStyle = '#0B1522'; g.fill(); g.lineWidth = 4; g.strokeStyle = 'rgba(255,255,255,.8)'; g.stroke();
+    const hp = Math.round(h * .085), hx = Math.round(x - w / 2 + w * .08), hy = Math.round(y - h / 2 + h * .19);
+    icon('package', hx + hp * .6, hy, hp * 1.4, 1, SOFT);
+    text(S.pickup, hx + hp * 1.6, hy, hp, t, T.tablet, { align: 'left', st: 0, col: SOFT, w: 600 });
+    g.save(); g.strokeStyle = 'rgba(255,255,255,.18)'; g.lineWidth = 2; g.beginPath(); g.moveTo(x - w / 2 + w * .06, y - h / 2 + h * .34); g.lineTo(x + w / 2 - w * .06, y - h / 2 + h * .34); g.stroke(); g.restore();
+    // Lagerplatz: Pin im Kreis, Beschriftung + Wert; leuchtet blau ab T.pin
+    const by = Math.round(y + h * .15), cx = Math.round(x - w / 2 + w * .2), cr = Math.round(h * .19);
+    softGlow(cx, by, cr * 2.2, '65,182,230', .35 * pu);
+    g.save(); g.beginPath(); g.arc(cx, by, cr, 0, 7); g.fillStyle = `rgba(65,182,230,${.12 + .88 * pu})`; g.fill(); g.lineWidth = 3; g.strokeStyle = BLUE; g.stroke(); g.restore();
+    icon('map-pin', cx, by, cr * 1.15, 1, '#fff');
+    const tx = Math.round(x - w / 2 + w * .37), lp = Math.round(h * .075), vp = Math.round(h * .15);
+    text(S.location, tx, by - Math.round(h * .1), lp, t, T.tablet, { align: 'left', st: 0, col: SOFT, w: 600 });
+    text(S.shelf, tx, by + Math.round(h * .05), vp, t, T.tablet, { align: 'left', st: 0, col: pu > .5 ? BLUE : '#fff', w: 800 });
     g.restore();
   });
 }
-// ---------- Smartphone mit Shop ----------
-function phone(t, a, state) {
-  const [x, y] = L.phone, [w, h] = L.phoneWH, u = prog(t, T.shop, T.shop + .5);
-  if (u <= 0 || a <= 0) return;
-  withA(a * clamp(u * 2), () => {
-    const e = u >= 1 ? 1 : outBack(u, 1.4); g.save(); g.translate(x, y); g.scale(e, e); g.translate(-x, -y);
-    g.beginPath(); g.roundRect(Math.round(x - w / 2), Math.round(y - h / 2), w, h, 36); g.fillStyle = '#0B1522'; g.fill(); g.lineWidth = 4; g.strokeStyle = 'rgba(255,255,255,.8)'; g.stroke();
-    g.beginPath(); g.roundRect(Math.round(x - w * .12), Math.round(y - h / 2 + 14), Math.round(w * .24), 10, 5); g.fillStyle = 'rgba(255,255,255,.35)'; g.fill();
-    text(S.shop, x, y - h * .36, Math.round(w * .085), t, T.shop, { st: 0, col: SOFT, w: 600 });
-    icon('sneaker', x, y - h * .13, w * .5, 1, '#fff');
-    const px = Math.max(26, Math.round(w * .088)), by = y + h * .3, bw = w * .8, bh = px * 2.2;
-    if (state.soldOut > 0) {
-      // nach der Synchronisierung: Shop zeigt sofort „Ausverkauft“ (grauer Button)
-      withA(1 - state.soldOut, () => { text(S.tag, x, y + h * .1, px, t, T.shop, { st: 0, col: ORANGE }); });
-      withA(state.soldOut, () => { text(S.soldOut, x, y + h * .1, px, t, T.shop, { st: 0, col: GREY }); });
-    } else text(S.tag, x, y + h * .1, px, t, T.shop, { st: 0, col: ORANGE });
-    const press = state.press;
-    g.save(); g.translate(x, by); g.scale(1 - .06 * press, 1 - .06 * press);
-    g.beginPath(); g.roundRect(-bw / 2, -bh / 2, bw, bh, bh / 2); g.fillStyle = state.soldOut > .5 ? 'rgba(168,168,168,.35)' : BLUE; g.fill(); g.restore();
-    // Button-Text auf die Button-Breite einpassen (lange Übersetzungen)
-    const btn = state.soldOut > .5 ? S.soldOut : S.cart, bpx = Math.min(px, Math.floor(px * bw * .84 / textW(btn, px)));
-    text(btn, x, by, bpx, t, T.shop, { st: 0 });
-    g.restore();
-  });
-}
-function counter(x, y, n, col, u, t, t0, iconName = null) {
-  if (u <= 0) return;
-  const px = FMT === '9x16' ? 46 : FMT === '1x1' ? 34 : 38, str = `${S.stock}: ${n}`;
-  withA(clamp(u * 2), () => {
-    const tw = textW(str, px), iw = iconName ? px * 1.1 : 0, gap = iconName ? px * .35 : 0, x0 = Math.round(x - (tw + iw + gap) / 2);
-    if (iconName) icon(iconName, x0 + iw / 2, y + capMid(px), iw, 1, col, iconName === 'check');
-    text(str, x0 + iw + gap, y, px, t, t0, { align: 'left', col, st: 0 });
-  });
-}
-function stars(t, a) {
-  const [x0, x1] = T.stars; if (t < x0 - .4 || a <= 0) return;
-  const n = 5, sz = FMT === '9x16' ? 48 : 36, gap = sz * 1.15, cx = L.phone[0], y = L.starsY, ap = prog(t, x0 - .4, x0);
-  withA(a * ap, () => {
-    for (let k = 0; k < n; k++) {
-      const x = cx + (k - (n - 1) / 2) * gap;
-      // von rechts nach links werden 3 Sterne grau: Bewertung fällt von 5 auf 2
-      const off = k >= 2 ? prog(t, x0 + (4 - k) * .25, x0 + (4 - k) * .25 + .2) : 0;
-      iconPath(STAR, x, y, sz, off > .5 ? 'rgba(168,168,168,.45)' : YELLOW);
-    }
+// ---------- Lösung: Übergabe ----------
+function handover(t, a) {
+  const u = prog(t, T.hand, T.hand + .4); if (u <= 0 || a <= 0) return;
+  const [ex, cx] = L.handX, y = L.handY;
+  withA(a, () => {
+    icon('person', ex, y, L.handS, u, '#fff');
+    icon('person', cx, y, L.handS, u, '#fff');
+    const m = inOutCubic(prog(t, ...T.pass)), s = L.pkgS, x0 = ex + L.handS * .42, x1 = cx - L.handS * .42;
+    icon('package', lerp(x0, x1, m), y + L.handS * .08 - Math.sin(m * Math.PI) * L.handS * .22, s, u, BLUE);
+    chip(S.done, (ex + cx) / 2, L.chipY, L.chipPx, prog(t, T.done, T.done + .35), { fill: BLUE, iconName: 'check', bold: true });
   });
 }
 
 // ---------- Bild ----------
 function draw(t) {
   begin();
-  const dim = dimAt(t), sceneA = 1 - prog(t, T.solOut, T.solOut + .4);
-  // Hook-Satz → Problem-Satz → Lösungs-Satz (je einzeln, Satz steht still)
-  text(oneLine(S.hook), W / 2, L.hookY, L.hookPx, t, T.hook, { w: 800, tOut: T.hookOut, st: .09 });
-  text(oneLine(S.agit), W / 2, L.hookY, L.agitPx, t, T.agit, { w: 800, tOut: T.agitOut, st: .06 });
-  text(oneLine(S.sol), W / 2, L.solY, L.solPx, t, T.sol, { w: 800, tOut: T.solOut, st: .06, acc: BLUE });
-
-  withA(sceneA, () => {
-    // Karton: erscheint mittig mit Etikett „Nur noch 1“, fliegt dann in den Laden und verschwindet dort
-    const bu = prog(t, T.box, T.box + .45), fu = inOutCubic(prog(t, ...T.fly));
-    const bx = lerp(L.box[0], L.store[0], fu), by = lerp(L.box[1], L.store[1] - L.storeWH[1] * .1, fu), bs = L.boxS * lerp(1, .45, fu);
-    const ba = clamp(bu * 2) * (1 - prog(t, T.fly[1] - .15, T.fly[1]));
-    if (ba > 0) {
-      const e = bu >= 1 ? 1 : outBack(bu, 1.5);
-      shoeBox(bx, by, bs * e, ba);
-      const tu = prog(t, T.tag, T.tag + .35) * (1 - prog(t, T.fly[0], T.fly[0] + .2));
-      chip(S.tag, bx + bs * .42, by - bs * .36, FMT === '9x16' ? 46 : FMT === '1x1' ? 32 : 38, tu, { fill: RED });
-    }
-    withA(dim, () => {
-      store(t, 1);
-      const press = prog(t, T.tap - .12, T.tap) - prog(t, T.tap, T.tap + .15), soldOut = prog(t, T.sync, T.sync + .3);
-      phone(t, 1, { press, soldOut });
-      // Stempel: Laden „Verkauft“, Shop „Verkauft“ → „Storniert“; nach der Lösung verschwinden sie
-      const stA = 1 - prog(t, T.sol - .2, T.sol + .2), px = L.stampPx;
-      withA(stA, () => {
-        stamp(S.sold, L.store[0], L.store[1] - L.storeWH[1] / 2, px, prog(t, T.sold1, T.sold1 + .3), GREEN);
-        const c = prog(t, T.cancel, T.cancel + .3);
-        if (c <= 0) stamp(S.sold, L.phone[0], L.phone[1] - L.phoneWH[1] / 2 + px * .4, px, prog(t, T.sold2, T.sold2 + .3), GREEN, .12);
-        else stamp(S.cancel, L.phone[0], L.phone[1] - L.phoneWH[1] / 2 + px * .4, px, c, RED, .12);
-        // Tipp-Welle auf dem Button
-        const r = prog(t, T.tap, T.tap + .45);
-        if (r > 0 && r < 1) { g.save(); g.globalAlpha *= (1 - r) * .8; g.strokeStyle = '#fff'; g.lineWidth = 3; g.beginPath(); g.arc(L.phone[0], L.phone[1] + L.phoneWH[1] * .3, 20 + 70 * outCubic(r), 0, 7); g.stroke(); g.restore(); }
-      });
-      // Zähler: getrennt (0 gegen 1, rot) → synchron (0 und 0, blau mit Häkchen)
-      const cu = prog(t, T.count, T.count + .4), sy = prog(t, T.sync, T.sync + .3);
-      withA(1 - sy, () => { counter(L.store[0], L.countY, 0, '#fff', cu, t, T.count); counter(L.phone[0], L.countY, 1, RED, cu, t, T.count, 'warning-circle'); });
-      withA(sy, () => { counter(L.store[0], L.countY, 0, BLUE, 1, t, T.sync, 'check'); counter(L.phone[0], L.countY, 0, BLUE, 1, t, T.sync, 'check'); });
-      // Bewertung fällt (nur im Problem-Teil)
-      stars(t, 1 - prog(t, T.agitOut, T.agitOut + .3));
-    });
-    // Ring fliegt von oben ein und landet zwischen Laden und Shop; Linien verbinden beide
-    const [r0, r1] = T.ring, ru = outCubic(prog(t, r0, r1));
-    if (t >= r0) {
-      const rx = L.ring[0], ry = lerp(L.ring[1] - H * .35, L.ring[1], ru);
-      const lu = prog(t, ...T.links);
-      // Linien vom Ringrand (+12 px) zu den Ankerpunkten an den Karten
-      const edge = (a) => { const dx = a[0] - rx, dy = a[1] - ry, d = Math.hypot(dx, dy); return [rx + dx / d * (L.ringR + 12), ry + dy / d * (L.ringR + 12)]; };
-      const es = edge(L.aStore), ep = edge(L.aPhone);
-      line(es[0], es[1], L.aStore[0], L.aStore[1], lu, BLUE, 5);
-      line(ep[0], ep[1], L.aPhone[0], L.aPhone[1], lu, BLUE, 5);
-      // Impuls Laden → Ring → Shop
-      const pu = prog(t, ...T.pulse);
-      if (pu > 0 && pu < 1) {
-        const path = [L.aStore, [rx, ry], L.aPhone], f = pu * 2, i = Math.min(1, Math.floor(f)), qq = f - i;
-        const px_ = lerp(path[i][0], path[i + 1][0], qq), py_ = lerp(path[i][1], path[i + 1][1], qq);
-        softGlow(px_, py_, 50, '255,255,255', .9); g.save(); g.fillStyle = '#fff'; g.beginPath(); g.arc(px_, py_, 10, 0, 7); g.fill(); g.restore();
-      }
-      // Chip „Echtzeit“ unter dem Ring
-      chip(S.realtime, rx, FMT === '9x16' ? ry - L.ringR - 58 : ry + L.ringR + 48, FMT === '9x16' ? 36 : 30, prog(t, T.chip, T.chip + .35), { fill: BLUE, iconName: null });
-    }
-  });
-  // Ring außerhalb der Szenen-Blende: bleibt stehen, bis er in der Endkarte ins Logo fährt
+  // Tafeln (je einzeln; Text steht still)
+  tafel(S.t1, L.t1Y, t, T.t1, { tOut: T.t1Out });
+  withA(1 - prog(t, T.t1Out, T.t1Out + .3), () => spotPerson(t, 1));
+  tafel(S.t2, L.t2Y, t, T.t2, { tOut: T.t2Out, acc: BLUE });
+  withA(1 - prog(t, T.t2Out, T.t2Out + .3), () => flow(t, 1));
+  tafel(S.t3, L.t3Y, t, T.t3, { tOut: T.t3Out, acc: RED });
+  withA(1 - prog(t, T.t3Out, T.t3Out + .3), () => warehouse(t, 1));
+  if (t < T.cut) { tafel(S.t4, L.t4Y, t, T.t4, { acc: RED }); clockScene(t, 1); }   // harter Schnitt
+  // Wendung + Lösung
+  const sceneA = 1 - prog(t, T.solOut, T.solOut + .4);
+  tablet(t, sceneA); handover(t, sceneA);
   if (t >= T.ring[0] && t < T.end) {
-    const [r0, r1] = T.ring, ru = outCubic(prog(t, r0, r1)), landed = prog(t, r1, r1 + .5);
-    ring(L.ring[0], lerp(L.ring[1] - H * .35, L.ring[1], ru), L.ringR * (1 + .15 * (1 - ru)), { intro: prog(t, r0, r0 + .5), spin: (1 - ru) * 3.2, glow: .3 + .5 * (1 - landed) });
+    const [r0, r1] = T.ring, ru = outCubic(prog(t, r0, r1)), landed = prog(t, r1, r1 + .6);
+    ring(L.ring[0], lerp(L.ring[1] - H * .1, L.ring[1], ru), L.ringR * (1 + .2 * (1 - ru)), { intro: prog(t, r0, r0 + .55), spin: (1 - ru) * 3.2, glow: .3 + .5 * (1 - landed) });
   }
+  tafel(S.t5, L.t5Y, t, T.t5, { tOut: T.t5Out, acc: BLUE });
   if (t >= T.end) endCard(t, T.end, S, { x: L.ring[0], y: L.ring[1], r: L.ringR });
+  if (BAR) { g.fillStyle = '#000'; g.fillRect(0, 0, W, BAR); g.fillRect(0, H - BAR, W, BAR); }
 }
 mount(draw);
