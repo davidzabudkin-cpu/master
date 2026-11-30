@@ -39,3 +39,4 @@ Vorlage: `A-das-letzte-paar/` (siehe dessen `PROMPTS.md`). Konzept je Idee: `../
 | H Webinar Warenchaos | 105 BPM, G-Moll → B-Dur, Karplus-Strong-Gitarre + Karton-Klonks |
 | C Platz 14 | 128 BPM, A-Moll → C-Dur, Stabs + Offbeat-Bass |
 | E Freitag 17:55 | 118 BPM, H-Moll → D-Dur, Pizzicato + Uhr-Ticken |
+| B Haben Sie den in M | 112 BPM, H-Moll → D-Dur, Marimba + Rimshot + Stoppuhr-Ticks |
