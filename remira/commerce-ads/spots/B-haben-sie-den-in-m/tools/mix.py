@@ -121,7 +121,7 @@ place(sfx, T['reserved'], tone(1760, .07, .1)); place(sfx, T['reserved'] + .07, 
 # ---------- Mischung ----------
 mix = music * db(-1) + drums * db(-2) + sfx * db(-3)
 # Intro (vor dem ersten Kick) leiser als der Groove, weich übergeben
-gain = np.ones(N); i0, i1 = int((D0 - .5) * SR), int(D0 * SR); gain[:i0] = db(-6); gain[i0:i1] = np.linspace(db(-6), 1, i1 - i0)
+gain = np.ones(N); i0, i1 = int((D0 - .5) * SR), int(D0 * SR); gain[:i0] = db(5); gain[i0:i1] = np.linspace(db(5), 1, i1 - i0)
 f0 = int((DUR - .8) * SR); gain[f0:] *= np.linspace(1, 0, N - f0) ** 1.5
 mix *= gain; mix = mix[:, :int(DUR * SR)]
 mix /= np.max(np.abs(mix)) * 1.12
