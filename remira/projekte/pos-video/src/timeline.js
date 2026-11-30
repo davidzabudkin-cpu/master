@@ -9,26 +9,27 @@ const seq = (f, n) => Array.from({ length: n }, (_, k) => f(k));
 
 // Kamerafahrten zwischen den Szenen [Start, Ende]; Index 3 = Wendepunkt (Heldin, lange Fahrt)
 // v2 (Marketing-Feedback): zu lange Pausen gekürzt (nach den Orten −1,2 s, nach dem POS-System −1,2 s, Tap2Pay −1,7 s)
-export const WHIPS = [[4.7, 5.4], [13.4, 14.2], [24.0, 24.8], [42.2, 44.6], [65.5, 66.3], [80.1, 80.9], [88.8, 89.5]];
+// v3 (30.11., Marketing): Szene „POS-System verbindet“ schneller, −1,8 s
+export const WHIPS = [[4.7, 5.4], [13.4, 14.2], [22.2, 23.0], [40.4, 42.8], [63.7, 64.5], [78.3, 79.1], [87.0, 87.7]];
 
 export const T = {
   petal: k => .2 + k * .1, titleIn: .4, box: 1.3, scan: [1.7, 2.3], beep: 2.3, print: [2.5, 3.8],
   // Szene 2: Satz → „Zum Beispiel:“ → Orte einzeln
   head1: 5.7, eg: 8.4, place: k => 8.9 + k * .9,
   // Szene 3: Headline → je Punkt: Text, dann Teil dockt an
-  head2: 14.5, sys: k => 16.2 + k * 1.8, dock: .8,
+  head2: 14.5, sys: k => 16.2 + k * 1.2, dock: .6,   // v3: schneller (Marketing-Feedback)
   // Szene 4: Frage → Problemtext → Fenster → Verkauf in der Filiale → Online noch „verfügbar“ → Bestellung → Doppelverkauf → Grafik rechts → Liste
-  q3: 25.1, head3: 27.2, win: 30.2, sale: 31.2, still: 32.4, order: 33.4, double: 34.2, pmove: [35.0, 35.6], kw: k => 35.9 + k * .8,
-  hero: [41.6, 45.2], recolor: [43.2, 44.4], hubHit: 44.6,
+  q3: 23.3, head3: 25.4, win: 28.4, sale: 29.4, still: 30.6, order: 31.6, double: 32.4, pmove: [33.2, 33.8], kw: k => 34.1 + k * .8,
+  hero: [39.8, 43.4], recolor: [41.4, 42.6], hubHit: 42.8,
   // Szene 5: ① Preis aus der Zentrale ② Verkauf → Bestände live ③ Filiale ↔ Online-Shop
-  head4: 44.9, step: [46.0, 52.2, 58.2], central: 48.2, store: 48.5, price: [48.8, 50.2], rtChip: 50.4,
-  shop: 54.2, sale2: 54.6, syncDot: [54.9, 56.0], drop: [56.0, 56.6],
-  cap3sub: 60.2, cc: [61.6, 63.0], ris: [63.5, 64.7],
+  head4: 43.1, step: [44.2, 50.4, 56.4], central: 46.4, store: 46.7, price: [47.0, 48.4], rtChip: 48.6,
+  shop: 52.4, sale2: 52.8, syncDot: [53.1, 54.2], drop: [54.2, 54.8],
+  cap3sub: 58.4, cc: [59.8, 61.2], ris: [61.7, 62.9],
   // Szene 6 (v2, Marketing): Satz → Unterzeile → Schlange → Smartphone → Kunde 1 bezahlt → zweite Unterzeile (lesen) → erst dann Kunde 2
-  head5: 66.6, sub5a: 68.5, queue: k => 70.4 + k * .15, phone: 71.6, walk: k => [[72.5, 73.4], [76.2, 77.1]][k], tap: k => [73.6, 77.3][k], sub5b: 75.0,
+  head5: 64.8, sub5a: 66.7, queue: k => 68.6 + k * .15, phone: 69.8, walk: k => [[70.7, 71.6], [74.4, 75.3]][k], tap: k => [71.8, 75.5][k], sub5b: 73.2,
   // Szene 7: Satz → Häkchen einzeln, Bon druckt mit → wird digital
-  head6: 81.2, check: k => 82.4 + k * .9, toPhone: [86.7, 87.7],
-  ringEnd: 89.9, logo: 90.6, wipe: [90.3, 91.2], end: [91.1, 91.6, 92.3], spin: [66.6, 79.9]
+  head6: 79.4, check: k => 80.6 + k * .9, toPhone: [84.9, 85.9],
+  ringEnd: 88.1, logo: 88.8, wipe: [88.5, 89.4], end: [89.3, 89.8, 90.5], spin: [64.8, 78.1]
 };
 // Texte mit Einblende-/Weg-Zeit (für die Lesezeit-Prüfung). t1 = Moment, in dem der Text das Bild verlässt.
 export const TX = {
