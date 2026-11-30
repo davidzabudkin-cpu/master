@@ -139,7 +139,7 @@ function handover(t, a) {
   withA(a, () => {
     icon('person', ex, y, L.handS, u, '#fff');
     icon('person', cx, y, L.handS, u, '#fff');
-    const m = inOutCubic(prog(t, ...T.pass)), s = L.pkgS, x0 = ex + L.handS * .42, x1 = cx - L.handS * .42;
+    const m = inOutCubic(prog(t, ...T.pass)), s = L.pkgS, x0 = ex + L.handS * .36 + s * .6, x1 = cx - L.handS * .36 - s * .6;   // Paket endet vor der Silhouette, nicht darin
     icon('package', lerp(x0, x1, m), y + L.handS * .08 - Math.sin(m * Math.PI) * L.handS * .22, s, u, BLUE);
     chip(S.done, (ex + cx) / 2, L.chipY, L.chipPx, prog(t, T.done, T.done + .35), { fill: BLUE, iconName: 'check', bold: true });
   });

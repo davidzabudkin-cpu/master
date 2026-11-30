@@ -109,7 +109,7 @@ function draw(t) {
   const sceneA = 1 - prog(t, T.solOut, T.solOut + .4);
   // Hook-Satz → Problem-Satz → Zitat (je einzeln, Satz steht still)
   text(oneLine(S.hook), W / 2, L.hookY, L.hookPx, t, T.hook, { w: 800, tOut: T.hookOut, st: .09, acc: RED });
-  text(oneLine(S.agit), W / 2, L.hookY, L.hookPx * (FMT === '9x16' ? .9 : 1), t, T.agit, { w: 800, tOut: T.agitOut, st: .06, acc: RED });
+  text(oneLine(S.agit), W / 2, L.hookY, L.hookPx * (FMT === '9x16' ? .9 : FMT === '1x1' ? .84 : 1), t, T.agit, { w: 800, tOut: T.agitOut, st: .06, acc: RED });
   text(S[L.sol], W / 2, L.solY, L.solPx, t, T.sol, { w: 800, tOut: T.solOut, st: .05, acc: BLUE, lh: L.solPx * 1.16 });
 
   withA(sceneA, () => {

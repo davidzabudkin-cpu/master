@@ -13,9 +13,9 @@ import { prog, clamp, lerp, outCubic, inOutCubic, inCubic, outBack } from './lib
 // ---------- Layout je Format ----------
 // win: Fenstergröße [w, h], tb = Titelleiste, xs = Fenstermitten x (Zickzack), y0/step = Mitte erstes Fenster und Versatz (step > tb: Titel bleiben frei)
 const LAYOUTS = {
-  '9x16': { cntY: 280, cntPx: 50, txtY: 420, txtPx: 92, win: [600, 340], tb: 64, tPx: 32, xs: [400, 680, 430, 650, 410, 670, 540], y0: 820, step: 105,
+  '9x16': { cntY: 280, cntPx: 50, txtY: 420, txtPx: 92, win: [600, 340], tb: 64, tPx: 35, xs: [400, 680, 430, 650, 410, 670, 540], y0: 820, step: 105,
     pulli: [540, 1150], pulliS: 340, one: [540, 1130], oneWH: [840, 720], ringR: 100, iconR: 250, iconS: 84 },
-  '16x9': { cntY: 80, cntPx: 40, txtY: 182, txtPx: 76, win: [560, 300], tb: 56, tPx: 28, xs: [700, 1220, 780, 1140, 720, 1200, 960], y0: 440, step: 72,
+  '16x9': { cntY: 80, cntPx: 40, txtY: 182, txtPx: 76, win: [620, 320], tb: 60, tPx: 32, xs: [680, 1240, 760, 1160, 700, 1220, 960], y0: 430, step: 74,
     pulli: [960, 650], pulliS: 300, one: [960, 640], oneWH: [900, 620], ringR: 80, iconR: 200, iconS: 64 },
   '1x1': { cntY: 70, cntPx: 34, txtY: 160, txtPx: 58, win: [500, 270], tb: 52, tPx: 26, xs: [380, 700, 420, 660, 400, 680, 540], y0: 385, step: 64,
     pulli: [540, 630], pulliS: 260, one: [540, 650], oneWH: [760, 540], ringR: 70, iconR: 175, iconS: 56 }
@@ -71,14 +71,16 @@ function programWindow(t, k) {
   for (let i = 0; i < 3; i++) { g.beginPath(); g.arc(x0 + TB * .42 + i * dr * 3.2, ty, dr, 0, 7); g.fillStyle = 'rgba(255,255,255,.35)'; g.fill(); }
   const tx = x0 + TB * .42 + dr * 6.4 + TB * .45, bw = badgeW(L.tPx * .9), maxW = WW - (tx - x0) - bw - TB * .5;
   let px = L.tPx; while (textW(TITLES[k], px) > maxW && px > 14) px--;
-  g.font = font(px, 700); g.textBaseline = 'middle'; g.textAlign = 'left'; g.fillStyle = '#fff'; g.fillText(TITLES[k], Math.round(tx), Math.round(ty));
+  // Vor dem Ring: Fenstertitel ausblenden, damit der landende Ring nie lesbaren Text verdeckt
+  const textA = 1 - prog(t, T.dim, T.dim + .35);
+  g.save(); g.globalAlpha *= textA; g.font = font(px, 700); g.textBaseline = 'middle'; g.textAlign = 'left'; g.fillStyle = '#fff'; g.fillText(TITLES[k], Math.round(tx), Math.round(ty)); g.restore();
   // Körper: Stations-Icon links, Datenzeilen in der Mitte (Platz rechts für den Pulli)
   const by = y0 + TB + (WH - TB) / 2, isz = (WH - TB) * .5;
   iconPath(phosphorPath(ICONS[k]), x0 + WW * .2, by, isz, '#fff');
   const lx = x0 + WW * .36, lw = WW * .2;
   for (let i = 0; i < 3; i++) { g.beginPath(); g.roundRect(lx, by - isz * .36 + i * isz * .36 - 5, lw * [1, .75, .9][i], 10, 5); g.fillStyle = 'rgba(255,255,255,.16)'; g.fill(); }
   // Problem: rote Plakette mit Bestand in der Titelleiste (Titelleisten bleiben immer frei)
-  const bu = prog(t, T.badges + k * .1, T.badges + k * .1 + .3) * (1 - prog(t, T.pull[0] - .3, T.pull[0]));
+  const bu = prog(t, T.badges + k * .1, T.badges + k * .1 + .3) * textA;
   if (bu > 0) {
     const bpx = L.tPx * .9, w = badgeW(bpx), h = TB * .62, bx = x0 + WW - TB * .3 - w, e = bu >= 1 ? 1 : outBack(bu, 1.6);
     g.save(); g.translate(Math.round(bx + w / 2), Math.round(ty)); g.scale(e, e); g.globalAlpha *= clamp(bu * 2.5);

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Ton Spot A „Das letzte Paar“ (26.11.2026): eigener Track, alles per Code, geseedet, keine Claps, keine Flächen.
-123,8 BPM; Intro leise (Pluck-Arpeggio E-Moll + leise Hats) → Groove ab dem Kartonflug (Kick, Snare-Rimshot, Hats, Bass, E-Moll)
-→ Break mit Riser vor dem Ring → Einsatz auf der Landung in G-Dur → Drums stoppen beim Logo, Akkord klingt aus.
-Sounddesign leise: Scanner-Piep, Tipp, Handy-Ding, Storno-Ton, Ticks, Impuls-Whoosh.
+"""Ton Spot F „Der Trailer“ (26.11.2026): eigener Track, alles per Code, geseedet, keine Claps, keine Flächen/Chor.
+Teil 1 Trailer: 90 BPM Half-Time, C-Moll; Leitinstrument tiefe Toms + Booms auf den Tafeln, Bass-Ostinato in Achteln,
+Kick auf 1, Rim + tiefer Tom auf 3; Uhr-Ticks in Tafel 4, Tom-Wirbel steigt an → harter Schnitt, echte Stille.
+Teil 2 Lösung: ab der Ring-Landung heller Groove 120 BPM Es-Dur mit Marimba-Plucks → Drums stoppen beim Logo, Akkord klingt aus.
 Zeiten aus plan/cues.json (node tools/dump_cues.mjs). Aufruf: python tools/mix.py cache/audio/mix.wav"""
 import json, sys, pathlib
 import numpy as np
@@ -10,7 +10,7 @@ from scipy.signal import butter, sosfilt
 from scipy.io import wavfile
 SR = 48000; ROOT = pathlib.Path(__file__).resolve().parents[1]
 Q = json.loads((ROOT / 'plan/cues.json').read_text()); T = Q['T']
-DUR = Q['duration']; B = Q['beat']; D0 = Q['drop0']; N = int((DUR + .5) * SR); rng = np.random.default_rng(7)
+DUR = Q['duration']; B = Q['beat']; D0 = Q['drop0']; N = int((DUR + .5) * SR); rng = np.random.default_rng(23)
 music, drums, sfx = (np.zeros((2, N)) for _ in range(3))
 lp = lambda x, f, o=2: sosfilt(butter(o, f, fs=SR, btype='lowpass', output='sos'), x)
 hp = lambda x, f, o=2: sosfilt(butter(o, f, fs=SR, btype='highpass', output='sos'), x)
@@ -61,68 +61,83 @@ def tone(f, d, g=1.0, wave='sine'):
     t = tt(d); v = np.sin(2 * np.pi * f * t) if wave == 'sine' else np.tanh(3 * np.sin(2 * np.pi * f * t)) * .6
     return v * adsr(len(t), .003, d * .5, .4, .03) * g
 
-# ---------- Harmonie ----------
-EM = {'Em': [52, 55, 59, 64], 'C': [48, 55, 60, 64], 'Am': [45, 52, 57, 60], 'B': [47, 54, 59, 63]}
-GM = {'G': [55, 59, 62, 67], 'D': [50, 57, 62, 66], 'Em': [52, 55, 59, 64], 'C': [48, 55, 60, 64]}
-beat = lambda k: D0 + k * B   # Beat k im Raster (k=0: erster Kick 2,7 s)
-b_break = round((T['dim'] - D0) / B)        # ≈ Beat 11: Drums stoppen
-b_land = round((T['ring'][1] - D0) / B)     # Beat 13: Ring landet
-b_logo = round((T['end'] - D0) / B)         # Beat 21: Logo
 
-# Intro (vor Beat 0): leises Arpeggio in Achteln, gefiltert, leise Hats
-k = -6
-while beat(k) < D0:
-    m = EM['Em'][[0, 2, 1, 3][k % 4]] + 12
-    place(music, beat(k), pluck(m, .3, .22, 2200), pan=.25 if k % 2 else -.25); place(music, beat(k) + B / 2, pluck(m + 7 if m + 7 < 84 else m, .25, .14, 2000), pan=-.2)
-    place(drums, beat(k) + B / 2, hat(.05)); k += 1
-# Groove E-Moll: Beat 0 bis Break
-prog_em = ['Em', 'Em', 'C', 'C', 'Am', 'Am', 'B', 'B']
-for k in range(0, b_break):
-    ch = EM[prog_em[(k // 2) % 8]]
-    place(drums, beat(k), kick(.9))
-    if k % 2: place(drums, beat(k), snare(.32))
-    for h in (0, .5): place(drums, beat(k) + h * B, hat(.12 if h else .07), pan=.3)
-    place(music, beat(k), bass(ch[0] - 12, B * .45, .35)); place(music, beat(k) + B / 2, bass(ch[0] - 12, B * .4, .28))
-    place(music, beat(k) + B / 2, pluck(ch[1 + k % 3] + 12, .25, .2, 3000), pan=-.3 if k % 2 else .3)
-# Break: Riser bis zur Landung, ein letzter tiefer Ton
-place(sfx, beat(b_break), noise_sweep(beat(b_land) - beat(b_break), 300, 9000, .22))
-place(music, beat(b_break), epiano([52, 59, 64], beat(b_land) - beat(b_break) + .2, .18))
-# Landung: Impact (Kick + Sub + Becken-Rauschen), dann Groove G-Dur bis zum Logo
-place(drums, beat(b_land), kick(1.2)); place(sfx, beat(b_land), noise_sweep(1.4, 9000, 2500, .22, rise=False))
-place(music, beat(b_land), tone(49, 1.2, .35))
-prog_g = ['G', 'G', 'D', 'D', 'Em', 'Em', 'C', 'C']
-for k in range(b_land, b_logo):
-    i = k - b_land; ch = GM[prog_g[(i // 2) % 8]]
-    if i: place(drums, beat(k), kick(.95))
-    if k % 2: place(drums, beat(k), snare(.34))
-    for h in (0, .5): place(drums, beat(k) + h * B, hat(.14 if h else .08), pan=.3)
-    if i % 4 == 3: place(drums, beat(k) + .75 * B, hat(.1))
-    place(music, beat(k), bass(ch[0] - 12, B * .45, .36)); place(music, beat(k) + B / 2, bass(ch[0], B * .35, .22))
-    for j, h in enumerate((0, .5)): place(music, beat(k) + h * B, pluck(ch[(i * 2 + j) % 4] + 12, .3, .24, 4500), pan=-.35 if j else .35)
-    if i % 2 == 0: place(music, beat(k), epiano(ch, B * 2, .16))
-# Logo: Drums stoppen, Schlussakkord G-Dur klingt aus
-place(drums, beat(b_logo), kick(.8)); place(sfx, beat(b_logo), noise_sweep(1.0, 8000, 3000, .12, rise=False))
-place(music, beat(b_logo), epiano([43, 55, 59, 62, 67], DUR - beat(b_logo) + .3, .42))
-for j, m in enumerate([67, 71, 74, 79]): place(music, beat(b_logo) + j * B / 2, pluck(m, .5, .16, 5000), pan=(-1) ** j * .3)
+B2 = Q['beat2']; LAND = Q['land']
+def boom(g=1.0, f0=34):   # tiefer Trailer-Boom: Sinus mit Pitch-Fall + kurzer Anschlag, kein Hall
+    t = tt(1.6); f = f0 + 70 * np.exp(-t * 18); ph = 2 * np.pi * np.cumsum(f) / SR
+    return (np.tanh(1.6 * np.sin(ph)) * np.exp(-t * 2.6) + .3 * lp(rng.standard_normal(len(t)), 900) * np.exp(-t * 30)) * g
+def tom(m=40, g=1.0, d=.45):
+    t = tt(d); f = mtof(m) * (1 + .6 * np.exp(-t * 30)); ph = 2 * np.pi * np.cumsum(f) / SR
+    return (np.sin(ph) * np.exp(-t * 7) + .15 * bp(rng.standard_normal(len(t)), 200, 2000) * np.exp(-t * 40)) * g
+def rim(g=1.0):
+    t = tt(.08); return (bp(rng.standard_normal(len(t)), 1500, 7000) * np.exp(-t * 80) + np.sin(2 * np.pi * 820 * t) * np.exp(-t * 90) * .6) * g
+def tick(g=1.0, f=2600):
+    t = tt(.05); return np.sin(2 * np.pi * f * t) * np.exp(-t * 160) * g
+def marimba(m, g=1.0, d=.6):
+    t = tt(d); f = mtof(m); v = np.sin(2 * np.pi * f * t) * np.exp(-t * 6) + .35 * np.sin(2 * np.pi * 4 * f * t) * np.exp(-t * 30)
+    return v * adsr(len(t), .002, d, 0, .05) * g
+def ostinato(m, d, g=1.0):   # kurze Bass-Achtel (gedämpfte Säge), kein Pad
+    t = tt(d); f = mtof(m); v = 2 * ((f * t) % 1) - 1
+    return lp(v, 600) * adsr(len(t), .003, d * .5, .3, .03) * g
 
-# ---------- Sounddesign (leise) ----------
-place(sfx, T['box'], tone(660, .08, .10)); place(sfx, T['tag'], tone(1320, .05, .07))
-place(sfx, T['fly'][0], noise_sweep(T['fly'][1] - T['fly'][0], 500, 4000, .16))
-place(sfx, T['sold1'], tone(1900, .09, .14, 'sq'))                                   # Scanner-Piep im Laden
-place(sfx, T['tap'], hp(rng.standard_normal(int(.02 * SR)), 2000) * .12)             # Tipp
-place(sfx, T['sold2'], tone(1568, .08, .12) + 0); place(sfx, T['sold2'] + .08, tone(2093, .12, .1))   # Handy-Ding
-place(sfx, T['cancel'], tone(440, .12, .14, 'sq')); place(sfx, T['cancel'] + .14, tone(330, .2, .14, 'sq'))   # Storno
-place(sfx, T['count'], tone(1200, .04, .07)); place(sfx, T['count'] + .1, tone(900, .04, .07))
-for j in range(3): place(sfx, T['stars'][0] + j * .25, tone(880 * .84 ** j, .06, .07))
-place(sfx, T['pulse'][0], noise_sweep(T['pulse'][1] - T['pulse'][0], 1500, 7000, .14))
-place(sfx, T['sync'], tone(1760, .07, .1)); place(sfx, T['sync'] + .07, tone(2349, .12, .08))
-place(sfx, T['chip'], tone(1400, .04, .06))
+b1 = lambda k: D0 + k * B          # Raster Teil 1 (90 BPM)
+b2 = lambda k: LAND + k * B2       # Raster Teil 2 (120 BPM)
+k_cut = round((T['cut'] - D0) / B)
+# ---------- Teil 1: Trailer C-Moll ----------
+for key, g in (('t1', .55), ('t2', 1), ('t3', 1), ('t4', 1)): place(drums, T[key], boom(g))
+bars = [36, 36, 32, 31]            # C, C, As, G (Bass-Grundtöne, Oktave 2)
+for k in range(0, k_cut):
+    root = bars[(k // 4) % 4]; tk = b1(k)
+    # Ostinato-Achtel ab Tafel 1 (leise), lauter ab Tafel 2
+    gO = .16 if tk < T['t2'] else .3
+    for h in (0, .5): place(music, tk + h * B, ostinato(root + (12 if h else 0), B * .4, gO), pan=-.15 if h else .15)
+    if tk < T['t2'] - .01: continue
+    beat_in_bar = k % 4
+    if beat_in_bar == 0: place(drums, tk, kick(.95))
+    if beat_in_bar == 2: place(drums, tk, rim(.35)); place(drums, tk, tom(41, .55))
+    if beat_in_bar == 3: place(drums, tk + B / 2, tom(45, .35, .3), pan=.2)
+    if tk >= T['t4']: place(drums, tk, tick(.12)); place(drums, tk + B / 2, tick(.06, 3200))   # Uhr tickt im Beat
+# Tom-Wirbel (Sechzehntel, steigt an) im letzten Takt vor dem Schnitt
+n16 = int(round((T['cut'] - b1(k_cut - 3)) / (B / 4)))
+for j in range(n16): place(drums, b1(k_cut - 3) + j * B / 4, tom(38 + j // 4 * 2, .18 + .4 * j / n16, .25), pan=(-1) ** j * .2)
+# ---------- harter Schnitt: alles ab T['cut'] stumm bis zum Ring (siehe unten) ----------
+# ---------- Teil 2: Es-Dur, 120 BPM ----------
+place(sfx, T['ring'][0], noise_sweep(LAND - T['ring'][0], 600, 8000, .14))      # leiser Aufzug, Ring fliegt ein
+place(drums, LAND, kick(1.2)); place(drums, LAND, boom(.45, 40)); place(sfx, LAND, noise_sweep(1.2, 9000, 2500, .18, rise=False))
+EB = {'Eb': [51, 55, 58, 63], 'Bb': [46, 53, 58, 62], 'Cm': [48, 55, 60, 63], 'Ab': [44, 51, 56, 60]}
+prg = ['Eb', 'Eb', 'Bb', 'Bb', 'Cm', 'Cm', 'Ab', 'Ab']
+k_logo = round((T['end'] - LAND) / B2)
+for k in range(0, k_logo):
+    ch = EB[prg[k % 8]]; tk = b2(k)
+    if k: place(drums, tk, kick(.9))
+    if k % 2: place(drums, tk, rim(.4))
+    for h in (0, .5): place(drums, tk + h * B2, hat(.13 if h else .07), pan=.3)
+    place(music, tk, bass(ch[0] - 12, B2 * .45, .36)); place(music, tk + B2 / 2, bass(ch[0], B2 * .3, .2))
+    for j, h in enumerate((0, .5)): place(music, tk + h * B2, marimba(ch[(k * 2 + j) % 4] + 24, .26), pan=-.3 if j else .3)
+# Logo: Drums stoppen, Es-Dur klingt aus (Marimba-Arpeggio + Bass, abklingend)
+place(drums, T['end'], kick(.75)); place(music, T['end'], bass(39, 2.2, .3))
+for j, m in enumerate([63, 67, 70, 75, 79]): place(music, T['end'] + j * B2 / 2, marimba(m, .3, 1.4), pan=(-1) ** j * .3)
+
+# ---------- Sounddesign (leise, ein Ton pro Ereignis) ----------
+place(sfx, T['person'], noise_sweep(.5, 3000, 800, .06, rise=False))
+place(sfx, T['flow'], tick(.12, 1800))
+place(sfx, T['shelves'], tom(33, .3, .5))
+place(sfx, T['beam'][0], hp(rng.standard_normal(int(.015 * SR)), 2500) * .2)          # Klick der Taschenlampe
+place(sfx, T['empty'], tom(36, .5, .6))
+place(sfx, T['clock'], tick(.1, 2000))
+place(sfx, T['tablet'], tone(1200, .05, .08))
+place(sfx, T['pin'], tone(1568, .08, .1)); place(sfx, T['pin'] + .08, tone(2093, .12, .08))
+place(sfx, T['pass'][0], noise_sweep(T['pass'][1] - T['pass'][0], 1500, 6000, .1))
+place(sfx, T['done'], tone(1760, .07, .1)); place(sfx, T['done'] + .07, tone(2349, .12, .08))
 
 # ---------- Mischung ----------
 mix = music * db(-1) + drums * db(-2) + sfx * db(-3)
-# Intro (vor dem ersten Kick) etwas leiser als der Groove (≈ −22 LUFS), weich übergeben
-gain = np.ones(N); i0, i1 = int((D0 - .6) * SR), int(D0 * SR); gain[:i0] = db(6); gain[i0:i1] = np.linspace(db(6), 1, i1 - i0)
-f0 = int((DUR - .8) * SR); gain[f0:] *= np.linspace(1, 0, N - f0) ** 1.5   # Ausklang am Ende
+gain = np.ones(N)
+i0, i1 = int((T['t2'] - .3) * SR), int(T['t2'] * SR); gain[:i0] = db(5); gain[i0:i1] = np.linspace(db(5), db(3), i1 - i0)   # Intro (Ostinato + leiser Boom) ≈ −21 LUFS
+gain[i1:int(T['cut'] * SR)] = db(3)                                    # Trailer-Teil etwas anheben (≈ −15 LUFS)
+c0, c1 = int(T['cut'] * SR), int(T['ring'][0] * SR); gain[c0:c1] = 0                 # echte Stille nach dem harten Schnitt
+e0, e1 = int(T['end'] * SR), int((T['end'] + .6) * SR); gain[e0:e1] *= np.linspace(1, db(-6), e1 - e0); gain[e1:] *= db(-6)   # Ausklang leiser
+f0 = int((DUR - .8) * SR); gain[f0:] *= np.linspace(1, 0, N - f0) ** 1.5
 mix *= gain; mix = mix[:, :int(DUR * SR)]
 mix /= np.max(np.abs(mix)) * 1.12
 out = pathlib.Path(sys.argv[1]); out.parent.mkdir(parents=True, exist_ok=True)

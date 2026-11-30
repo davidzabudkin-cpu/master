@@ -9,8 +9,8 @@ import { prog, clamp, lerp, outCubic, outBack } from './lib/ease.js';
 // col = Textspalte (Mitte x, max. Breite), clock = Digitaluhr, grid = Kachel-Raster (Mitte, Kachelgröße, Abstand)
 const LAYOUTS = {
   '9x16': { col: [540, 940], clock: [540, 330], clockWH: [480, 200], dayPx: 34, timePx: 128, textY: 560, textPx: 84, grid: [540, 1237, 180, 18] },
-  '16x9': { col: [500, 720], clock: [500, 250], clockWH: [440, 190], dayPx: 32, timePx: 120, textY: 470, textPx: 76, grid: [1370, 540, 176, 18] },
-  '1x1': { col: [255, 420], clock: [255, 250], clockWH: [340, 150], dayPx: 26, timePx: 92, textY: 410, textPx: 58, grid: [772, 540, 118, 12] }
+  '16x9': { col: [520, 820], clock: [520, 350], clockWH: [440, 190], dayPx: 32, timePx: 120, textY: 560, textPx: 72, grid: [1380, 540, 190, 20] },
+  '1x1': { col: [228, 390], clock: [228, 360], clockWH: [330, 150], dayPx: 26, timePx: 92, textY: 520, textPx: 54, grid: [742, 540, 136, 14] }
 };
 const L = LAYOUTS[FMT] || LAYOUTS['9x16'];
 const [GX, GY, TILE, GAP] = L.grid, STEP = TILE + GAP, HOLE = 2 * TILE + GAP;
@@ -18,12 +18,12 @@ const DIM = .28;
 const dimAt = t => 1 - (1 - DIM) * (prog(t, T.dim, T.dim + .35) - prog(t, T.undim, T.undim + .4));
 
 // ---------- Text einpassen ----------
-// 9:16: Umbrüche aus texte.js; 16:9 und 1:1: zusätzlich auf die Spaltenbreite umbrechen. Akzente (*…*) über Zeilen hinweg erhalten.
+// 9:16 und 16:9: Umbrüche aus texte.js (nur verkleinern); 1:1: zusätzlich auf die Spaltenbreite umbrechen. Akzente (*…*) über Zeilen hinweg erhalten.
 function fit(str, px, maxW = L.col[1]) {
   const wrap = p => {
     const out = [];
     for (const line of str.split('\n')) {
-      if (FMT === '9x16') { out.push(line); continue; }
+      if (FMT !== '1x1') { out.push(line); continue; }
       let cur = '';
       for (const wd of line.split(' ')) { const tryL = cur ? cur + ' ' + wd : wd; if (cur && textW(tryL, p) > maxW) { out.push(cur); cur = wd; } else cur = tryL; }
       out.push(cur);
@@ -70,7 +70,7 @@ function tile(i, t) {
     g.restore();
   });
   // Plaketten oben rechts: Telefon (rot, Problem) → Häkchen (grün, Lösung)
-  const bx = x + TILE * .31, by = y - TILE * .31, br = TILE * .15;
+  const bx = x + TILE * .36, by = y - TILE * .36, br = TILE * .13;   // Plakette in der Ecke, berührt das Ladensymbol nicht
   withA(1 - blue, () => {
     badge(bx, by, br, ph, RED, () => iconPath(ICON_PHONE, 0, 0, br * 1.25, '#fff'));
     const rr = prog(t, tp, tp + .5);
@@ -82,7 +82,7 @@ let ICON_PHONE = null;
 { const { phosphorPath } = await import('./phosphor-icons.js'); ICON_PHONE = phosphorPath('phone-call'); }
 
 // ---------- Bühne in der Mitte ----------
-const TAG = { x: GX, y: GY - HOLE * .1, w: HOLE * .66, h: HOLE * .34 };
+const TAG = { x: GX + HOLE * .03, y: GY - HOLE * .08, w: HOLE * .74, h: HOLE * .38 };
 function tagShape(x, y, w, h) {
   const n = h * .38; g.beginPath();
   g.moveTo(x - w / 2 + n, y - h / 2); g.lineTo(x + w / 2 - 10, y - h / 2); g.quadraticCurveTo(x + w / 2, y - h / 2, x + w / 2, y - h / 2 + 10);
@@ -99,7 +99,7 @@ function stage(t) {
   const u = prog(t, T.tag, T.tag + .35), out = 1 - prog(t, T.till - .3, T.till - .05);
   const focus = 1 - (1 - DIM) * prog(t, T.phones[0] - .15, T.phones[0] + .1);
   withA(out * focus, () => {
-    const su = prog(t, T.stack, T.stack + .3), d = HOLE * .04;
+    const su = prog(t, T.stack, T.stack + .3), d = HOLE * .035;
     for (const k of [2, 1]) withA(su * (k === 2 ? .55 : .8), () => priceTag(x - d * k, y - d * k, 1));
     const e = u >= 1 ? 1 : outBack(u, 1.4);
     g.save(); g.translate(x, y); g.scale(e, e); g.translate(-x, -y);
@@ -119,7 +119,7 @@ function stage(t) {
     const nu = prog(t, T.penNew, T.penNew + .25);
     if (nu > 0) { g.save(); g.translate(Math.round(x + w * .1), Math.round(y + h / 2 + px * .95)); g.rotate(-.07); text(S.penNew, 0, 0, Math.round(px * 1.05), t, T.penNew, { st: 0, col: RED, w: 800 }); g.restore(); }
     // Stapel: Chip „× 12“ oben rechts
-    chip('× 12', x + w * .42, y - h / 2 - d * 2 - Math.max(22, HOLE * .06) * .4, Math.max(22, Math.round(HOLE * .068)), su, { fill: RED });
+    chip('× 12', x + w * .4, y - h / 2 - d * 2 - Math.max(22, HOLE * .068) * .55, Math.max(22, Math.round(HOLE * .068)), su, { fill: RED });
   });
   // Kasse: zeigt den alten Preis → wird rot (Fehler); blendet aus, wenn der Ring kommt
   const ku = prog(t, T.till, T.till + .35), kout = 1 - prog(t, T.ring[0], T.ring[0] + .3);

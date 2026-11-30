@@ -10,9 +10,9 @@ const DIM = .28;
 
 // ---------- Layout je Format (Karte oben, Lösungssatz darunter; Block senkrecht in der sicheren Zone zentriert) ----------
 const F = {
-  '9x16': { cw: 960, zone: [230, 1660], pad: 52, tile: 128, tgap: 34, wPx: 40, hPx: 66, sepGap: 40, lPx: 40, rPx: 50, rGap: 30, box: 46, bGap: 26, solPx: 84, solGap: 90, modSz: 132 },
-  '16x9': { cw: 1240, zone: [40, 1040], pad: 48, tile: 116, tgap: 32, wPx: 36, hPx: 62, sepGap: 30, lPx: 34, rPx: 44, rGap: 20, box: 40, bGap: 24, solPx: 74, solGap: 56, modSz: 112 },
-  '1x1': { cw: 980, zone: [40, 1040], pad: 42, tile: 104, tgap: 28, wPx: 32, hPx: 54, sepGap: 26, lPx: 32, rPx: 40, rGap: 18, box: 36, bGap: 20, solPx: 60, solGap: 44, modSz: 100 }
+  '9x16': { cw: 980, zone: [230, 1660], pad: 54, tile: 148, tgap: 34, wPx: 46, hPx: 80, sepGap: 42, lPx: 44, rPx: 50, rGap: 36, box: 50, bGap: 26, solPx: 92, solGap: 96, modSz: 150 },
+  '16x9': { cw: 1320, zone: [50, 1030], pad: 50, tile: 136, tgap: 34, wPx: 42, hPx: 78, sepGap: 32, lPx: 40, rPx: 52, rGap: 22, box: 46, bGap: 26, solPx: 82, solGap: 52, modSz: 128 },
+  '1x1': { cw: 980, zone: [50, 1030], pad: 44, tile: 118, tgap: 30, wPx: 38, hPx: 66, sepGap: 28, lPx: 36, rPx: 40, rGap: 20, box: 40, bGap: 22, solPx: 66, solGap: 44, modSz: 112 }
 }[FMT] || null;
 const P = F || {};
 const lh = px => px * 1.14;
@@ -28,20 +28,22 @@ const L = (() => {
   const rowAvail = inner - P.box - P.bGap;
   const rows = ['row1', 'row2', 'row3', 'row4'].map(k => wrap(S[k], P.rPx, rowAvail));
   const sol = FMT === '16x9' ? S.sol.replace('\n', ' ') : S.sol, solLines = sol.split('\n').length;
+  // Lösungssatz auf die Kartenbreite einpassen (lange Zeilen, Übersetzungen)
+  const solPx = Math.min(P.solPx, Math.floor(P.solPx * (P.cw - 20) / Math.max(...sol.split('\n').map(l => textW(l, P.solPx, 800)))));
   // Höhen (relativ zur Kartenoberkante)
   let y = P.pad; const tileY = y + P.tile / 2; y += P.tile + P.sepGap; const sepY = y; y += P.sepGap;
   const labelY = y + P.lPx * .5; y += P.lPx + P.rGap;
   const rowY = rows.map(r => { const ry = y + P.rPx * .5, n = r.split('\n').length; y += lh(P.rPx) * (n - 1) + P.rPx + P.rGap * 1.25; return ry; });
   const ch = y - P.rGap * 1.25 + P.pad;
-  const total = ch + P.solGap + lh(P.solPx) * (solLines - 1) + P.solPx;
+  const total = ch + P.solGap + lh(solPx) * (solLines - 1) + solPx;
   const top = Math.round((P.zone[0] + P.zone[1]) / 2 - total / 2);
   const tileX = x0 + P.pad + P.tile / 2, tx = x0 + P.pad + P.tile + P.tgap;
   return {
     x0, top, ch, cy: top + ch / 2, tileX, tileY: top + tileY, tx, hPx,
-    wantedY: top + tileY - P.tile * .2, hookY: top + tileY + P.tile * .2,
+    wantedY: top + tileY - hPx * .62, hookY: top + tileY + P.wPx * .38,
     sepY: top + sepY, labelY: top + labelY, rows, rowY: rowY.map(v => top + v),
     rowX: x0 + P.pad + P.box + P.bGap, boxX: x0 + P.pad + P.box / 2,
-    sol, solY: top + ch + P.solGap + P.solPx * .5,
+    sol, solPx, solY: top + ch + P.solGap + solPx * .5,
     modY: (top + sepY + top + ch) / 2, ringR: P.tile * .46
   };
 })();
@@ -144,7 +146,7 @@ function draw(t) {
   const sceneA = 1 - prog(t, T.solOut, T.solOut + .4);
   withA(sceneA, () => {
     card(t); content(t); modules(t);
-    text(L.sol, W / 2, L.solY, P.solPx, t, T.sol, { w: 800, st: .06, tOut: T.solOut, acc: BLUE });
+    text(L.sol, W / 2, L.solY, L.solPx, t, T.sol, { w: 800, st: .06, tOut: T.solOut, acc: BLUE });
   });
   // Ring: fliegt von oben ins Logo-Feld der Anzeige, bleibt bis zur Endkarte stehen
   if (t >= T.ring[0] && t < T.end) {

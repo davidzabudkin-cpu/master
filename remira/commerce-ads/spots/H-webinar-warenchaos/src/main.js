@@ -11,11 +11,11 @@ import { prog, clamp, lerp, outCubic, inOutCubic, outBack } from './lib/ease.js'
 // card = Mitte der Infokarte + Höchstbreite, title = Titelzeile oben (y, Startgröße, Höchstbreite, Höchstzeilen)
 const LAYOUTS = {
   '9x16': { hookY: 330, hookPx: 130, title: { y: 290, px: 100, maxW: 940, lines: 3 }, grid: [540, 925], s: 230, gap: [36, 30], chaos: [540, 920, 1], ring: [540, 585], ringR: 86,
-    card: { y: 1395, maxW: 960, metaPx: 46, subPx: 56, pad: [56, 44] } },
-  '16x9': { hookY: 150, hookPx: 110, title: { y: 150, px: 84, maxW: 1700, lines: 2 }, grid: [560, 655], s: 170, gap: [26, 22], chaos: [960, 640, 1.65], ring: [560, 380], ringR: 70,
-    card: { x: 1350, y: 600, maxW: 860, metaPx: 40, subPx: 52, pad: [52, 44] } },
-  '1x1': { hookY: 135, hookPx: 110, title: { y: 112, px: 66, maxW: 980, lines: 2 }, grid: [540, 505], s: 130, gap: [22, 18], chaos: [540, 560, 1.3], ring: [540, 300], ringR: 50,
-    card: { y: 805, maxW: 940, metaPx: 36, subPx: 44, pad: [44, 32] } }
+    card: { y: 1400, maxW: 960, metaPx: 52, subPx: 62, pad: [52, 44] } },
+  '16x9': { hookY: 160, hookPx: 120, title: { y: 150, px: 88, maxW: 1700, lines: 2 }, grid: [520, 665], s: 220, gap: [30, 26], chaos: [960, 600, 1.3], ring: [520, 355], ringR: 80,
+    card: { x: 1420, y: 640, maxW: 760, metaPx: 48, subPx: 60, pad: [48, 44] } },
+  '1x1': { hookY: 140, hookPx: 120, title: { y: 112, px: 68, maxW: 980, lines: 2 }, grid: [540, 500], s: 150, gap: [24, 20], chaos: [540, 570, 1.2], ring: [540, 290], ringR: 54,
+    card: { y: 815, maxW: 960, metaPx: 42, subPx: 50, pad: [44, 34] } }
 };
 const L = LAYOUTS[FMT] || LAYOUTS['9x16'];
 const BH = .8;                       // Kartonhöhe / -breite
@@ -48,18 +48,19 @@ export function fitLines(str, px, maxW, maxLines, w = 800) {
   }
   return { px: 20, lines: [str], w: textW(str, 20, w), lh: 23 };
 }
-// Termin-Zeile: Punkte mit „ · “, Umbruch nur zwischen Punkten
+// Termin-Zeile: Punkte mit „ · “. Erst einzeilig (Schrift bis 85 % verkleinern), sonst zwei ausgeglichene Zeilen, Umbruch nur zwischen Punkten
 function metaLines(items, px, maxW) {
-  const sep = textW(' · ', px), lines = [[]], wid = [0];
-  items.forEach(it => {
-    const iw = textW(it, px), cur = lines.length - 1, add = (lines[cur].length ? sep : 0) + iw;
-    if (lines[cur].length && wid[cur] + add > maxW) { lines.push([it]); wid.push(iw); } else { lines[cur].push(it); wid[cur] += add; }
-  });
-  return { lines, wid, sep };
+  const sep = textW(' · ', px), ws = items.map(it => textW(it, px));
+  for (let n = 1; n <= items.length; n++) {
+    const b = balanced(items, ws, sep, n); if (!b || b.m > maxW) continue;
+    return { lines: b.all.map(([a, e]) => items.slice(a, e)), wid: b.all.map(([a, e]) => ws.slice(a, e).reduce((x, y) => x + y, 0) + sep * (e - a - 1)), sep };
+  }
+  return { lines: items.map(i => [i]), wid: ws, sep };
 }
 function cardLayout() {
   const C = L.card, inner = C.maxW - 2 * C.pad[0];
-  let mp = C.metaPx, m; for (; mp >= 20; mp -= 2) { m = metaLines(S.meta, mp, inner); if (m.lines.length <= 2) break; }
+  let mp = C.metaPx, m; for (; mp >= C.metaPx * .85; mp -= 1) { m = metaLines(S.meta, mp, inner); if (m.lines.length === 1) break; }
+  if (m.lines.length > 1) { mp = C.metaPx; m = metaLines(S.meta, mp, inner); }
   const sub = fitLines(S.sub, C.subPx, inner, 2, 600), mlh = Math.round(mp * 1.3), gap = Math.round(mp * .55);
   const cw = Math.max(...m.wid, sub.w) + 2 * C.pad[0], ch = 2 * C.pad[1] + m.lines.length * mlh + gap + sub.lines.length * sub.lh;
   return { x: C.x ?? W / 2, y: C.y, w: Math.round(cw), h: Math.round(ch), mp, m, mlh, gap, sub };
