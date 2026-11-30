@@ -38,3 +38,4 @@ Vorlage: `A-das-letzte-paar/` (siehe dessen `PROMPTS.md`). Konzept je Idee: `../
 | G Programme pro Pulli | 120 BPM, Fis-Moll → A-Dur, FM-Glocken + Pops |
 | H Webinar Warenchaos | 105 BPM, G-Moll → B-Dur, Karplus-Strong-Gitarre + Karton-Klonks |
 | C Platz 14 | 128 BPM, A-Moll → C-Dur, Stabs + Offbeat-Bass |
+| E Freitag 17:55 | 118 BPM, H-Moll → D-Dur, Pizzicato + Uhr-Ticken |

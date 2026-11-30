@@ -1,4 +1,6 @@
-# Spot H „Webinar · Vom Warenchaos zur Klarheit“: Storyboard (Ist-Stand v1, 26.11.2026)
+# Spot H „Webinar · Vom Warenchaos zur Klarheit“: Storyboard (Ist-Stand v2)
+
+> v2: Infokarte steht länger (Titel + Termin + Unterzeile zusammen lesbar). Zeiten unten bis 5,7 s gleich; danach DE: Karte bis 12,1 s, Logo 12,57 s, Ende 16,9 s; EN: Karte bis 13,3 s, Logo 13,71 s, Ende 18,1 s. Tabelle zeigt v1 (15,3 s).
 
 Zweck: Anmeldungen zum kostenlosen Webinar (Warenwirtschaft + POS). Baukasten für jedes künftige Webinar. Ohne Stimme, ohne Ton verständlich.
 Fakten (remira.com/de/webinar-vom-warenchaos-zur-klarheit, am 26.11.2026 per curl geprüft): „Kostenfreies Webinar: Vom Warenchaos zur Klarheit“, „Donnerstag, 25. Februar 2027 | 10:00 - 11:00 h“, „Online-Webinar“. Referenten werden bewusst nicht genannt.
