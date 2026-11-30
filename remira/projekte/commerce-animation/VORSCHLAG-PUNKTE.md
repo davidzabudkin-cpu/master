@@ -1,4 +1,6 @@
-# Commerce-Plattform: 8 neue Punkte für die blauen Flächen (Vorschlag, noch nicht eingebaut)
+# Commerce-Plattform: 8 neue Punkte für die blauen Flächen (Vorschlag, nicht umgesetzt)
+
+**Entscheidung 30.11.2026 (Marketing nach Rücksprache):** Nur die beiden unteren Punkte rechts werden ersetzt: „Effizienz durch hohe Automatisierung“ und „Schnelles Wachstum möglich durch Skalierbarkeit“ (umgesetzt in v5). Die übrigen sechs Punkte bleiben wie in der Grafik.
 
 Stand 26.11.2026. Anlass: Die bisherigen Texte links/rechts stammen aus der allgemeinen Plattform-Grafik, nicht aus Commerce (Marketing).
 Quelle (öffentlich): remira.com/de/omnichannel-commerce-software, Abschnitte „Welche Herausforderungen löst die REMIRA Omnichannel Commerce Software?“ (H) und „Was sind die Vorteile …?“ (V). Kundennamen von der Seite sind bewusst nicht verwendet.
