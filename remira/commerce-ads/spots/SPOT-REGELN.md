@@ -35,3 +35,4 @@ Vorlage: `A-das-letzte-paar/` (siehe dessen `PROMPTS.md`). Konzept je Idee: `../
 | Spot | Musik |
 |---|---|
 | A Das letzte Paar | 123,8 BPM, E-Moll → G-Dur, Plucks + E-Piano |
+| G Programme pro Pulli | 120 BPM, Fis-Moll → A-Dur, FM-Glocken + Pops |
