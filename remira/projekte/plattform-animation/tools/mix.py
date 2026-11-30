@@ -142,7 +142,7 @@ def sub(t0, t1, m, g):
     place(music, t0, np.sin(2 * np.pi * mtof(m) * t) * (1 + .3 * np.sin(2 * np.pi * .25 * t)) * env(n, 1.0, 1.5), g)
 
 
-sub(0, Q['disc'][0] + .5, 26, .5); sub(Q['ch'][0], Q['hit'], 31, .35); sub(Q['hit'], DUR - .2, 29, .35)
+sub(0, Q['disc'][0] + .5, 26, .5); sub(Q['ch'][0], Q['hit'], 31, .35); sub(Q['hit'], Q['push'][0] + 1.5, 29, .35)
 
 # ---------- Cues ----------
 for k, tp in enumerate(Q['petals']): place(sfx, tp + .1, tap(PENTA[k], .8), db(-14), pan=-.4 + k * .16, rev=.6); place(sfx, tp - .05, whoosh(.3, 500, 2400, .5, .7, (0, 0)), db(-24))
@@ -173,6 +173,10 @@ for k, tb in enumerate(Q['be']):
 place(sfx, Q['settle'] - .65, swell(.6, .9, 3000), db(-19), rev=.3)
 place(sfx, Q['settle'] - .1, shimmer(), db(-10), rev=.8); place(sfx, Q['settle'] - .12, impact(.8, 43.65, .9), db(-10), rev=.6); place(sfx, Q['settle'] - .1, chord([41, 53, 60, 65, 69, 72], 3.2, 1.0, .05), db(-11), rev=.6)
 
+# Loop-Ende (v2, wie Commerce): Kamerafahrt ins Zentrum = weicher Sog, Ringblätter drehen sich heraus = umgekehrter Shimmer
+p0, p1 = Q['push']; place(sfx, p0, whoosh(p1 - p0, 150, 2400, .8, .75, (.4, 0)), db(-17), rev=.4); place(sfx, p0 + .8, riser(p1 - p0 - .8, .6), db(-24), rev=.4)
+place(sfx, Q['oPetal'][0] - 1.4, shimmer(2.0)[:, ::-1].copy(), db(-16), rev=.6)
+
 # ---------- Hall + Mischung ----------
 irn = int(2.6 * SR); ti = np.arange(irn) / SR
 ir = np.vstack([lp(rng.standard_normal(irn), 5200) * np.exp(-ti / .75) for _ in range(2)]) * .03
@@ -181,7 +185,8 @@ MUS, SFX, VRB = music * db(-9), sfx * db(-3), verb * db(-11)
 mix = MUS + SFX + VRB
 # Intro leise und weich: bis kurz vor dem Ringschluss 3,5 dB zurueck, dann sanft hochfahren (kein Sprung)
 tg = np.arange(N) / SR; mix *= db(-3.5 * (1 - np.clip((tg - (Q['ring'][0] - 1.0)) / 2.2, 0, 1) ** 2 * (3 - 2 * np.clip((tg - (Q['ring'][0] - 1.0)) / 2.2, 0, 1))))
-n1 = int(DUR * SR); n0 = int((DUR - 1.6) * SR); mix = mix[:, :n1]; mix[:, n0:] *= np.linspace(1, 0, n1 - n0) ** 1.6
+n1 = int(DUR * SR); n0 = int((Q['push'][0] + .5) * SR);   # Loop (v2): während der Fahrt ins Zentrum weich ausblenden, endet leise wie der Anfang
+mix = mix[:, :n1]; mix[:, n0:] *= np.linspace(1, 0, n1 - n0) ** 1.6
 mix[:, :int(.25 * SR)] *= np.linspace(0, 1, int(.25 * SR))
 pk = np.max(np.abs(mix)); mix *= db(-3) / pk
 out = pathlib.Path(sys.argv[1]); out.parent.mkdir(parents=True, exist_ok=True)

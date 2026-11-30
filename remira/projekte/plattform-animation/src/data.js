@@ -1,7 +1,7 @@
 import { pick } from './lang.js';
 // Texte EN = Original-Grafik von remira.com. DE = Übersetzung 18.11.2026, mit der deutschen Fassung der Grafik auf remira.com/de abgleichen und von Marketing freigeben lassen.
 // Maße, Farben (Remira-Branding) und alle Texte der Plattform-Grafik.
-export const W = 1920, H = 1080, FPS = 30, DURATION = 21.0;
+export const W = 1920, H = 1080, FPS = 30, DURATION = 26.2;
 export const C = { blue: '#2A9AC4', green: '#A8D59A', ink: '#10231A', white: '#FFFFFF' };
 export const RINGC = ['#41B6E6', '#28ABBA', '#61BD47', '#FCDA34', '#FF9524', '#F53D47'];
 export const CHALLENGES = [

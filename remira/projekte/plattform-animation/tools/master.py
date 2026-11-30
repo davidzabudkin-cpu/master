@@ -1,15 +1,14 @@
 #!/usr/bin/env python3
-"""Mastering: +3 dB → Limiter (−1,9 dBFS) → zweistufiges loudnorm linear auf −16 LUFS / −1,5 dBTP.
-Aufruf: python tools/master.py cache/audio/mix-v2.wav cache/audio/master-v2.wav"""
-import json, re, subprocess, sys, pathlib
-src, dst = map(pathlib.Path, sys.argv[1:3])
-lim = dst.with_name(dst.stem + '-lim.wav')
-run = lambda a: subprocess.run(['ffmpeg', '-hide_banner', '-v', 'info'] + a, capture_output=True, text=True, check=True)
-run(['-y', '-i', str(src), '-af', 'volume=3dB,alimiter=limit=0.80:attack=2:release=60:level=disabled', '-ar', '48000', str(lim)])
-m = json.loads(re.search(r'\{[^{}]*"input_i"[^{}]*\}', run(['-i', str(lim), '-af', 'loudnorm=I=-16:TP=-1.5:LRA=11:print_format=json', '-f', 'null', '-']).stderr).group(0))
-af = f"loudnorm=I=-16:TP=-1.5:LRA=11:measured_I={m['input_i']}:measured_TP={m['input_tp']}:measured_LRA={m['input_lra']}:measured_thresh={m['input_thresh']}:offset={m['target_offset']}:linear=true"
-run(['-y', '-i', str(lim), '-af', af, '-ar', '48000', str(dst)])
-lim.unlink()
-r = run(['-i', str(dst), '-af', 'ebur128=peak=true', '-f', 'null', '-']).stderr
-I = re.findall(r'I:\s+(-?[\d.]+) LUFS', r)[-1]; P = re.findall(r'Peak:\s+(-?[\d.]+) dBFS', r)[-1]
-print(f'{dst}: {I} LUFS integriert, True Peak {P} dBFS')
+"""Mastering (WWS, 18.11.2026): Lautheit messen → linear auf −16 LUFS → Limiter, Spitze ≤ −1,5 dBFS.
+Ersetzt das zweistufige loudnorm des OMS-Videos: loudnorm fiel je nach Material in den dynamischen Modus und hob das leise Intro um bis zu 10 dB an.
+Aufruf: python tools/master.py cache/audio/mix.wav cache/audio/master.wav"""
+import sys, subprocess, re
+src, dst = sys.argv[1:3]
+def lufs(path):
+    e = subprocess.run(['ffmpeg', '-hide_banner', '-nostats', '-i', path, '-af', 'ebur128=peak=true', '-f', 'null', '-'], capture_output=True, text=True).stderr
+    return float(re.findall(r'I:\s+(-?[\d.]+) LUFS', e)[-1]), float(re.findall(r'Peak:\s+(-?[\d.]+) dBFS', e)[-1])
+i0, _ = lufs(src)
+gain = -16.0 - i0
+subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', src, '-af', f'volume={gain:.2f}dB,alimiter=limit=0.84:attack=2:release=60:level=disabled', '-ar', '48000', '-c:a', 'pcm_s16le', dst], check=True)
+i1, tp = lufs(dst)
+print(f'{dst}: {i1:.1f} LUFS integriert, True Peak {tp:.1f} dBFS (Verstärkung {gain:+.1f} dB)')

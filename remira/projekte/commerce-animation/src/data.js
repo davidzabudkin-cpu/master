@@ -12,7 +12,7 @@ export const CHALLENGES = [
   { y: 290, lines: pick({ en: ['New competitors', 'emerge'], de: ['Markteintritt', 'neuer Wettbewerber'] }), icon: 'boxing-glove' }];   // Grafik: „Markeneintritt“ (vermutlich Tippfehler), bitte Marketing bestätigen
 export const BENEFITS = [
   { y: -290, lines: pick({ en: ['Cost savings through', 'optimal stock levels'], de: ['Kosteneinsparungen durch', 'optimale Lagerbestände'] }), icon: 'hand-coins' },
-  { y: -97, lines: pick({ en: ['Sustainable through', 'less waste'], de: ['Nachhaltigkeit durch', 'weniger Abschreibungen'] }), icon: 'plant' },
+  { y: -97, lines: pick({ en: ['Sustainable through', 'less waste'], de: ['Nachhaltigkeit', 'durch weniger', 'Abschreibungen'] }), icon: 'plant' },   // v6: dreizeilig, sonst fast am Sechseck-Rand (Marketing 30.11.)
   // v5 (30.11., Marketing nach Rücksprache): die beiden unteren Punkte rechts ersetzt
   { y: 97, lines: pick({ en: ['Efficiency through', 'high automation'], de: ['Effizienz durch hohe', 'Automatisierung'] }), icon: 'chart-line-up' },
   { y: 290, lines: pick({ en: ['Rapid growth', 'through scalability'], de: ['Schnelles Wachstum', 'möglich durch', 'Skalierbarkeit'] }), icon: 'arrows-out' }];

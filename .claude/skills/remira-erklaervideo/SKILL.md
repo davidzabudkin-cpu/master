@@ -113,3 +113,7 @@ Vorlage: `remira/projekte/plattform-animation/` (Messung: `tools/measure.py`).
 - Kamera ohne Neigung, wenn Sechsecke groß im Bild stehen (wirkte „schief“).
 - Texte auf den blauen Flächen müssen zum Thema der Grafik passen (Commerce-Grafik braucht Commerce-Punkte, nicht die der allgemeinen Plattform). Neue Punkte erst vorschlagen, dann einbauen.
 - Produktfunktionen im Video vor Veröffentlichung von Produkt/Commerce fachlich bestätigen lassen.
+
+## Feedback 30.11.2026 (Marketing, Plattform-Animationen)
+- Das Loop-Ende „Fahrt ins Zentrum, Ebenen lösen sich von außen nach innen“ ist abgenommen und gilt für alle Plattform-Animationen (umgesetzt in `commerce-animation` und `plattform-animation` v2; Patch = `out()`-Faktoren in `timeline.js` + Multiplikation in `main.js`, Ton während der Fahrt ausblenden).
+- Texte auf den blauen Flächen: ≥ 40 px Abstand zur schwarzen Sechseck-Kante (an der breitesten Stelle um y ≈ ±100 ist es am engsten). Lange Zeilen dort lieber dreizeilig umbrechen. Rechnung: Kante bei |y| < 90 ≈ 292 + √(180² − y²), sonst 500 − |y|/√3.

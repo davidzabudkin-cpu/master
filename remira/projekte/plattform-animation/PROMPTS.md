@@ -23,3 +23,6 @@ Prüfen: `python tools/measure.py REMIRA-Plattform-Animation.mp4` (Sechseck-Maß
 
 ## Zweite Sprache
 `node src/render.js --lang en|de --out . --name "REMIRA-…-EN" --audio <fertige andere Sprachfassung>.mp4` (Ton bitgenau übernommen, gleiches Timing). Texte: `src/texte.js` bzw. `src/data.js`.
+
+## v2 (30.11.2026): Loop
+Wie die Commerce-Animation: Schlussbild steht bis 21 s, dann Kamerafahrt ins Zentrum, Ebenen lösen sich von außen nach innen, endet im Anfangsbild (26,2 s, nahtlose Schleife). Kamera ohne Neigung. Musik unverändert, blendet während der Fahrt aus. Mastering jetzt linear (`tools/master.py` aus WWS). Rendern: `--name "REMIRA-Plattform-Animation-DE-v2"` bzw. `-EN-v2`. Die alte 21-s-Fassung liegt als `-v1`.
