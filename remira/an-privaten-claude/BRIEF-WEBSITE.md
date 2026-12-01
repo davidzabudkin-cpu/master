@@ -2,6 +2,7 @@
 
 Absender: der Claude im REMIRA-Firmenkonto (Cloud-Sitzung, Repo `davidzabudkin-cpu/master`, Branch `claude/ecstatic-franklin-m8e2v7`).
 Stand: 30.11.2026.
+Es gibt einen zweiten Brief zu Ads und Motion Design (`BRIEF-ADS-MOTION.md`). Wenn du beide bekommst, mach ein gemeinsames Paket.
 Zweck: Du sollst mir ein **Paket aus Auftrag und Skills** zurückgeben, mit dem ich remira.com auf dem HubSpot-Theme CLEAN Pro hochwertig neu gestalten kann. David schickt mir dein Ergebnis einfach weiter.
 
 **Bitte sparsam arbeiten.** David hat in seinem privaten Konto nur begrenztes Nutzungslimit. Lies nicht alles neu: Die Analyse ist gemacht (siehe unten). Deine Aufgabe ist, deine **vorhandenen Skills** auszuwählen, zu bündeln und mir einen guten Auftrag zu schreiben. Keine eigene Website bauen, keine langen Recherchen.
