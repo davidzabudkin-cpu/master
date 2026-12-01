@@ -1,6 +1,6 @@
 // REMIRA-Plattform-Grafik als Motion-Video. Alles Vektor in Canvas, jede Frame hängt nur von t ab (timeline.js).
 // Hausregeln (Skill remira-erklaervideo): regelmäßige Sechsecke, Phosphor-Icons bold, Text steht still, kein Motion Blur.
-import { W, H, C, RINGC, CHALLENGES, BENEFITS, MODULES, MOD_A, INNER } from './data.js';
+import { W, H, C, RINGC, CHALLENGES, BENEFITS, MODULES, MOD_A, INNER, CHIP } from './data.js';
 import { T, camAt, out as outro } from './timeline.js';
 import { phosphorPath } from './phosphor-icons.js';
 import { prog, clamp, lerp, outCubic, outBack, inOutCubic, rng } from './lib/ease.js';
@@ -245,7 +245,7 @@ function drawScene(t) {
     g.strokeStyle = col; g.fillStyle = col; g.lineWidth = 2.4; g.lineCap = 'round'; g.lineJoin = 'round';
     g.beginPath(); g.roundRect(-14.5, -14.5, 29, 29, 5.5); g.stroke();
     g.beginPath(); for (const o of [-8, 0, 8]) { g.moveTo(o, -14.5); g.lineTo(o, -20); g.moveTo(o, 14.5); g.lineTo(o, 20); g.moveTo(-14.5, o); g.lineTo(-20, o); g.moveTo(14.5, o); g.lineTo(20, o); } g.stroke();
-    g.font = font(16.5, 800); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('AI', 0, 1.2);
+    g.font = font(16.5, 800); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(CHIP, 0, 1.2);   // v3: DE „KI“, EN „AI“ (Marketing 30.11.)
     g.restore();
   }
   // Welle durch die Module, wenn die Impulse ankommen

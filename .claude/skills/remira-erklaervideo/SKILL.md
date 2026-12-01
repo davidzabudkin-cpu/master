@@ -119,3 +119,4 @@ Vorlage: `remira/projekte/plattform-animation/` (Messung: `tools/measure.py`).
 - Texte auf den blauen Flächen: ≥ 40 px Abstand zur schwarzen Sechseck-Kante (an der breitesten Stelle um y ≈ ±100 ist es am engsten). Lange Zeilen dort lieber dreizeilig umbrechen. Rechnung: Kante bei |y| < 90 ≈ 292 + √(180² − y²), sonst 500 − |y|/√3.
 - Liste links + Grafik rechts: beide auf **dieselbe vertikale Mitte** setzen (POS v3: Liste runter, Grafik hoch; vorher wirkte es versetzt). Prüfen: Mitte des Listenblocks vs. Mitte der Grafik im Standbild, ±10 px.
 - Kurze Aufzählungen mit Bild-Ereignis (z. B. „Ein POS-System verbindet:“ mit Andocken) zügig takten: ≈ 1,2 s je Punkt, Andocken 0,6 s nach dem Text; 1,8 s je Punkt war „zu langsam“ (Marketing 30.11.).
+- Sprachabhängige Kürzel im Bild (Chip im Zentrum: DE „KI“, EN „AI“) nie fest in `main.js` schreiben, sondern über `pick()` in `data.js`/`texte.js` (Plattform DE v2 zeigte „AI“, Marketing 30.11.).

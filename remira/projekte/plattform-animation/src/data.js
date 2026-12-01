@@ -29,3 +29,4 @@ export const INNER = [
   { label: pick({ en: 'Suppliers', de: 'Lieferanten' }), a: 45, dir: 1, icon: 'truck' },
   { label: pick({ en: 'Customers', de: 'Kunden' }), a: 135, dir: -1, icon: 'magnifying-glass' },
   { label: pick({ en: 'Transactions', de: 'Transaktionen' }), a: 225, dir: -1, icon: 'shopping-cart' }];
+export const CHIP = pick({ en: 'AI', de: 'KI' });   // Chip im Zentrum (Marketing 30.11.: DE „KI“)
