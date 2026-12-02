@@ -1,0 +1,16 @@
+/* remira-db  Demo-Banner: dunkle Fläche, Text links steht still, Ring (Original-Bildmarke, ganz sichtbar) rechts rastet einmal ein. */
+.remira-db__box { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: clamp(32px, 5vw, 96px);
+  overflow: hidden; border-radius: 32px; padding: clamp(40px, 2rem + 4vw, 96px) clamp(24px, 1rem + 5vw, 96px);
+  background: radial-gradient(70% 120% at 85% 50%, rgba(65, 182, 230, .14), transparent 60%), var(--remira-surface); border: 1px solid var(--remira-line); }
+.remira-db__ring { grid-column: 2; grid-row: 1; width: clamp(200px, 26vw, 360px); height: auto; }
+.remira-db__text { grid-column: 1; grid-row: 1; display: grid; gap: 20px; max-width: 620px; }
+.remira-db__actions { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; margin-top: 12px; }
+@media (prefers-reduced-motion: no-preference) {
+  .remira-js .remira-db__ring[data-reveal] { transform: rotate(-60deg) scale(.92); transition: opacity 1s var(--remira-ease), transform 1.2s var(--remira-ease); }
+  .remira-js .remira-db__ring[data-reveal].is-in { transform: none; }
+}
+@media (max-width: 767px) {
+  .remira-db__box { grid-template-columns: minmax(0, 1fr); }
+  .remira-db__ring { grid-column: 1; grid-row: 2; width: 180px; justify-self: center; }
+  .remira-db__actions .remira-btn { width: 100%; }
+}

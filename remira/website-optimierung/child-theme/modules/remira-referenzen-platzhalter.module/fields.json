@@ -1,0 +1,142 @@
+[
+  {
+    "name": "eyebrow",
+    "label": "Dachzeile",
+    "type": "text",
+    "default": "Referenzen"
+  },
+  {
+    "name": "titel",
+    "label": "Überschrift (H2)",
+    "type": "text",
+    "default": "Im Einsatz in Einzelhandel, Großhandel und Produktion."
+  },
+  {
+    "name": "karten",
+    "label": "Referenzen",
+    "type": "group",
+    "occurrence": {
+      "min": 1,
+      "max": 3,
+      "default": 3
+    },
+    "help_text": "Bis zur Freigabe durch Marketing: keine Kundennamen, keine Logos, keine Zitate, keine Personen.",
+    "children": [
+      {
+        "name": "branche",
+        "label": "Branche",
+        "type": "text",
+        "default": "Branche"
+      },
+      {
+        "name": "bereich",
+        "label": "Bereich",
+        "type": "choice",
+        "default": "commerce",
+        "choices": [
+          [
+            "commerce",
+            "Commerce"
+          ],
+          [
+            "supply",
+            "Supply Chain"
+          ]
+        ]
+      },
+      {
+        "name": "titel",
+        "label": "Titel",
+        "type": "text",
+        "default": "[FEHLT: freigegebene Referenz]"
+      },
+      {
+        "name": "kennzahl",
+        "label": "Kennzahl (nur aus dem freigegebenen Referenzbericht)",
+        "type": "text",
+        "default": "[FEHLT: Kennzahl mit Quelle]"
+      },
+      {
+        "name": "link",
+        "label": "Ziel",
+        "type": "link",
+        "default": {
+          "url": {
+            "type": "EXTERNAL",
+            "href": "/de/referenzen"
+          },
+          "open_in_new_tab": false
+        }
+      }
+    ],
+    "default": [
+      {
+        "branche": "Fashion & Schuhe",
+        "bereich": "commerce",
+        "titel": "[FEHLT: freigegebene Referenz]",
+        "kennzahl": "[FEHLT: Kennzahl mit Quelle]",
+        "link": {
+          "url": {
+            "type": "EXTERNAL",
+            "href": "/de/referenzen"
+          }
+        }
+      },
+      {
+        "branche": "Großhandel",
+        "bereich": "supply",
+        "titel": "[FEHLT: freigegebene Referenz]",
+        "kennzahl": "[FEHLT: Kennzahl mit Quelle]",
+        "link": {
+          "url": {
+            "type": "EXTERNAL",
+            "href": "/de/referenzen"
+          }
+        }
+      },
+      {
+        "branche": "Möbel & Deko",
+        "bereich": "commerce",
+        "titel": "[FEHLT: freigegebene Referenz]",
+        "kennzahl": "[FEHLT: Kennzahl mit Quelle]",
+        "link": {
+          "url": {
+            "type": "EXTERNAL",
+            "href": "/de/referenzen"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "alle",
+    "label": "Link zu allen Referenzen",
+    "type": "group",
+    "children": [
+      {
+        "name": "text",
+        "label": "Beschriftung",
+        "type": "text",
+        "default": "Alle Referenzen"
+      },
+      {
+        "name": "link",
+        "label": "Ziel",
+        "type": "link",
+        "default": {
+          "url": {
+            "type": "EXTERNAL",
+            "href": "/de/referenzen"
+          },
+          "open_in_new_tab": false
+        }
+      }
+    ]
+  },
+  {
+    "name": "linktext",
+    "label": "Linktext je Karte",
+    "type": "text",
+    "default": "Referenzbericht lesen"
+  }
+]

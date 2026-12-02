@@ -1,0 +1,25 @@
+{# REMIRA Kopfzeile: Logo, Hauptmenü, Knopf „Demo anfragen“. Mega-Menüs gehören ins Theme (CLEAN Pro), nicht hierher. #}
+{% set uid = 'rh-' ~ name %}
+{% set logo_src = module.logo.src or get_asset_url('../../images/REMIRA_Logo_white.png') %}
+<header class="remira-header" data-remira-header>
+  <div class="remira-wrap remira-header__in">
+    <a class="remira-header__logo" href="{{ module.logo_link.url.href }}">
+      <img src="{{ logo_src }}" alt="{{ module.logo.alt or 'REMIRA' }}" width="153" height="28" decoding="async">
+    </a>
+    <nav class="remira-header__nav" id="{{ uid }}-nav" aria-label="Hauptnavigation">
+      <ul class="remira-header__list">
+        {% for p in module.menue %}
+        <li><a class="remira-header__link" href="{{ p.link.url.href }}">{{ p.label }}</a></li>
+        {% endfor %}
+      </ul>
+      <a class="remira-btn remira-btn--primary remira-header__cta-panel" href="{{ module.cta.link.url.href }}"><span>{{ module.cta.text }}</span></a>
+    </nav>
+    <a class="remira-btn remira-btn--primary remira-header__cta" href="{{ module.cta.link.url.href }}" data-magnet><span>{{ module.cta.text }}</span></a>
+    <button class="remira-header__burger" type="button" aria-expanded="false" aria-controls="{{ uid }}-nav" data-label-close="{{ module.menue_label_zu }}">
+      <span class="remira-sr">{{ module.menue_label }}</span>
+      <svg class="remira-ic remira-header__i-open" aria-hidden="true"><use href="#ri-list"></use></svg>
+      <svg class="remira-ic remira-header__i-close" aria-hidden="true"><use href="#ri-x"></use></svg>
+    </button>
+  </div>
+</header>
+<div class="remira-header-space" aria-hidden="true"></div>

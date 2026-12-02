@@ -1,0 +1,52 @@
+/* remira-hero  Ring zuerst (Blickfang), dann Text in Staffel. Text steht danach still. */
+.remira-hero { position: relative; overflow: hidden; background: var(--remira-bg); isolation: isolate;
+  min-height: calc(100svh - var(--remira-top)); display: flex; align-items: center; padding: 48px 0 56px; }
+.remira-hero__glow { position: absolute; z-index: -1; left: 50%; top: 4%; width: min(1100px, 150vw); aspect-ratio: 1; transform: translateX(-50%);
+  background: radial-gradient(closest-side, rgba(65, 182, 230, .16), rgba(65, 182, 230, .05) 45%, transparent 72%); pointer-events: none; }
+.remira-hero__in { display: grid; justify-items: center; text-align: center; gap: 0; }
+.remira-hero__ring { position: relative; width: clamp(200px, 31svh, 380px); aspect-ratio: 318.54 / 291.87; margin-bottom: clamp(32px, 4svh, 48px); }
+.remira-hero__ring-img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+/* Canvas ist 12 % je Seite größer als das Standbild, damit Neigung und Tiefe nicht abschneiden; ruhend deckungsgleich. */
+.remira-hero__ring canvas { position: absolute; left: -12%; top: -12%; width: 124%; height: 124%; display: block; opacity: 0; transition: opacity .4s ease; }
+.remira-hero__ring.is-3d canvas { opacity: 1; }
+.remira-hero__ring.is-3d .remira-hero__ring-img { opacity: 0; transition: opacity .4s ease .1s; }
+.remira-hero__text { display: grid; justify-items: center; gap: 0; }
+.remira-hero__title { margin: 16px 0 0; font-size: clamp(2.5rem, 1.6rem + 3.6vw, 4.25rem); line-height: 1.04; font-weight: 800; letter-spacing: -.02em; text-wrap: balance; }
+.remira-hero__lead { margin-top: 20px; max-width: 72ch; }
+.remira-hero__actions { margin-top: 32px; display: flex; gap: 16px; }
+.remira-hero__ways { margin-top: 40px; display: grid; justify-items: center; gap: 12px; width: 100%; }
+.remira-hero__ways-label { margin: 0; font-size: 1rem; color: var(--remira-muted); }
+.remira-hero__ways-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 340px)); gap: 16px; }
+.remira-hero__way { position: relative; display: grid; grid-template-columns: auto 1fr auto; grid-template-rows: auto auto; column-gap: 12px; align-items: center; text-align: left;
+  min-height: 72px; padding: 14px 20px; border-radius: 18px; border: 1px solid var(--remira-line); background: rgba(255, 255, 255, .03); text-decoration: none;
+  transition: border-color .3s, background-color .3s; }
+.remira-hero__way:hover { border-color: var(--remira-line-2); background: rgba(255, 255, 255, .06); }
+.remira-hero__way-dot { grid-row: 1 / span 2; width: 10px; height: 10px; border-radius: 50%; background: var(--dot); box-shadow: 0 0 0 4px color-mix(in srgb, var(--dot) 22%, transparent); }
+.remira-hero__way-t { font-weight: 700; font-size: 1.125rem; line-height: 1.2; }
+.remira-hero__way-s { grid-column: 2; font-size: 1rem; line-height: 1.35; color: var(--remira-muted); }
+.remira-hero__way-i { grid-column: 3; grid-row: 1 / span 2; color: var(--remira-muted); transition: transform .4s var(--remira-ease), color .3s; }
+.remira-hero__way:hover .remira-hero__way-i { color: #fff; transform: translate(2px, -2px); }
+
+@media (min-width: 1024px) {
+  /* Eine Zeile am Desktop */
+  .remira-hero__title { white-space: nowrap; font-size: min(4.4vw, 4.25rem); }
+}
+@media (max-width: 599px) {
+  .remira-hero { padding: 32px 0 48px; min-height: 0; }
+  .remira-hero__ways-list { grid-template-columns: minmax(0, 1fr); width: 100%; }
+  .remira-hero__actions, .remira-hero__cta { width: 100%; }
+  .remira-hero__title { font-size: clamp(2.25rem, 1.2rem + 4.6vw, 2.75rem); }
+}
+
+/* Auftritt: Ring rastet ein (einmal), dann Text in Staffel. Nur ohne reduzierte Bewegung. */
+@media (prefers-reduced-motion: no-preference) {
+  .remira-hero__ring-img { animation: remira-ring-in 1.1s var(--remira-ease) both; }
+  .remira-hero__in-1, .remira-hero__in-2, .remira-hero__in-3, .remira-hero__in-4, .remira-hero__in-5 { animation: remira-hero-rise .7s var(--remira-ease) both; }
+  .remira-hero__in-1 { animation-delay: .25s; }
+  .remira-hero__in-2 { animation-delay: .32s; }
+  .remira-hero__in-3 { animation-delay: .39s; }
+  .remira-hero__in-4 { animation-delay: .46s; }
+  .remira-hero__in-5 { animation-delay: .6s; }
+}
+@keyframes remira-ring-in { from { opacity: 0; transform: rotate(-60deg) scale(.92); } to { opacity: 1; transform: none; } }
+@keyframes remira-hero-rise { from { opacity: 0; transform: translate3d(0, 18px, 0); } to { opacity: 1; transform: none; } }

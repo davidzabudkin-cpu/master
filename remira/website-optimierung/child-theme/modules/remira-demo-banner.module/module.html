@@ -1,0 +1,18 @@
+{# REMIRA Demo-Banner: ein Knopf „Demo anfragen“, Ring als Fläche rechts (Original-Bildmarke), rastet beim Einblenden einmal ein. #}
+{% set uid = 'rd-' ~ name %}
+{% set ring_src = module.ring_bild.src or get_asset_url('../../images/remira-bildmarke.svg') %}
+<section class="remira-section remira-db" data-remira-db aria-labelledby="{{ uid }}-t">
+  <div class="remira-wrap">
+    <div class="remira-db__box">
+      <img class="remira-db__ring" src="{{ ring_src }}" alt="" width="319" height="292" loading="lazy" decoding="async" data-reveal>
+      <div class="remira-db__text">
+        <h2 class="remira-h2" id="{{ uid }}-t" data-reveal style="--i:1">{{ module.titel }}</h2>
+        <p class="remira-lead" data-reveal style="--i:2">{{ module.lead }}</p>
+        <div class="remira-db__actions" data-reveal style="--i:3">
+          <a class="remira-btn remira-btn--primary" href="{{ module.cta.link.url.href }}" data-magnet><span>{{ module.cta.text }}<svg class="remira-ic" aria-hidden="true"><use href="#ri-arrow-right"></use></svg></span></a>
+          {% if module.zweit.text %}<a class="remira-tlink" href="{{ module.zweit.link.url.href }}"><span>{{ module.zweit.text }}</span><svg class="remira-ic" aria-hidden="true"><use href="#ri-arrow-right"></use></svg></a>{% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

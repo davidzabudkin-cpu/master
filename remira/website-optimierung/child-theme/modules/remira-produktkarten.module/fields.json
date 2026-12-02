@@ -1,0 +1,266 @@
+[
+  {
+    "name": "eyebrow",
+    "label": "Dachzeile",
+    "type": "text",
+    "default": "Commerce"
+  },
+  {
+    "name": "titel",
+    "label": "Überschrift (H2)",
+    "type": "text",
+    "default": "Sechs Produkte für den Handel über alle Kanäle."
+  },
+  {
+    "name": "lead",
+    "label": "Einleitung",
+    "type": "text",
+    "default": "Kunden kaufen, reservieren, abholen und retournieren über alle Kanäle."
+  },
+  {
+    "name": "alle",
+    "label": "Link zu allen Produkten",
+    "type": "group",
+    "children": [
+      {
+        "name": "text",
+        "label": "Beschriftung",
+        "type": "text",
+        "default": "Alle Commerce-Produkte"
+      },
+      {
+        "name": "link",
+        "label": "Ziel",
+        "type": "link",
+        "default": {
+          "url": {
+            "type": "EXTERNAL",
+            "href": "/de/commerce"
+          },
+          "open_in_new_tab": false
+        }
+      }
+    ]
+  },
+  {
+    "name": "karten",
+    "label": "Karten",
+    "type": "group",
+    "occurrence": {
+      "min": 1,
+      "max": 9,
+      "default": 6
+    },
+    "children": [
+      {
+        "name": "szene",
+        "label": "Produkt-Motion",
+        "type": "choice",
+        "default": "kasse",
+        "help_text": "Kleine, gestaltete Szene (Beispielwerte, keine echte Oberfläche).",
+        "choices": [
+          [
+            "kasse",
+            "Kasse: Bon wächst, bezahlt"
+          ],
+          [
+            "wws",
+            "Warenwirtschaft: Bestand je Filiale"
+          ],
+          [
+            "oms",
+            "Order Management: Auftrag findet Filiale"
+          ],
+          [
+            "app",
+            "Filial-App: Größe abfragen"
+          ],
+          [
+            "payment",
+            "Payment: Karte am Terminal"
+          ],
+          [
+            "hub",
+            "Customer Hub: Kunde mit Bonus, Kampagne, Bon"
+          ],
+          [
+            "keine",
+            "Keine Szene"
+          ]
+        ]
+      },
+      {
+        "name": "icon",
+        "label": "Icon (Phosphor light)",
+        "type": "choice",
+        "default": "cash-register",
+        "choices": [
+          [
+            "cash-register",
+            "cash-register"
+          ],
+          [
+            "package",
+            "package"
+          ],
+          [
+            "arrows-split",
+            "arrows-split"
+          ],
+          [
+            "device-mobile",
+            "device-mobile"
+          ],
+          [
+            "credit-card",
+            "credit-card"
+          ],
+          [
+            "users-three",
+            "users-three"
+          ],
+          [
+            "storefront",
+            "storefront"
+          ],
+          [
+            "receipt",
+            "receipt"
+          ],
+          [
+            "warehouse",
+            "warehouse"
+          ],
+          [
+            "truck",
+            "truck"
+          ],
+          [
+            "tag",
+            "tag"
+          ],
+          [
+            "barcode",
+            "barcode"
+          ]
+        ]
+      },
+      {
+        "name": "titel",
+        "label": "Produktname",
+        "type": "text",
+        "default": "Produkt"
+      },
+      {
+        "name": "text",
+        "label": "Nutzen (ein bis zwei Sätze)",
+        "type": "text",
+        "default": ""
+      },
+      {
+        "name": "link_text",
+        "label": "Linktext",
+        "type": "text",
+        "default": "Mehr erfahren"
+      },
+      {
+        "name": "link",
+        "label": "Ziel",
+        "type": "link",
+        "default": {
+          "url": {
+            "type": "EXTERNAL",
+            "href": "#"
+          },
+          "open_in_new_tab": false
+        }
+      }
+    ],
+    "default": [
+      {
+        "szene": "kasse",
+        "icon": "cash-register",
+        "titel": "Kasse (POS)",
+        "text": "Kassenprozesse in Echtzeit, an allen Kassen und Standorten. Fiskalisiert für Deutschland und Österreich.",
+        "link_text": "Mehr zur Kasse",
+        "link": {
+          "url": {
+            "type": "EXTERNAL",
+            "href": "/de/commerce/point-of-sale"
+          }
+        }
+      },
+      {
+        "szene": "wws",
+        "icon": "package",
+        "titel": "Warenwirtschaft",
+        "text": "Die Basis für Filialen und alle Omnichannel-Prozesse: Verkauf, Einkauf, Controlling und Warensteuerung.",
+        "link_text": "Mehr zur Warenwirtschaft",
+        "link": {
+          "url": {
+            "type": "EXTERNAL",
+            "href": "/de/commerce/warenwirtschaft"
+          }
+        }
+      },
+      {
+        "szene": "oms",
+        "icon": "arrows-split",
+        "titel": "Order Management",
+        "text": "Steuert Aufträge über alle Vertriebskanäle, damit die Auftragsabwicklung effizient und schnell abläuft.",
+        "link_text": "Mehr zu Order Management",
+        "link": {
+          "url": {
+            "type": "EXTERNAL",
+            "href": "/de/order-management-software"
+          }
+        }
+      },
+      {
+        "szene": "app",
+        "icon": "device-mobile",
+        "titel": "Filial-App",
+        "text": "Mobile Store Management: mobil kassieren, Bestände abfragen, Umlagerung und Versand direkt auf der Fläche.",
+        "link_text": "Mehr zur Filial-App",
+        "link": {
+          "url": {
+            "type": "EXTERNAL",
+            "href": "/de/commerce/mobile-store-management"
+          }
+        }
+      },
+      {
+        "szene": "payment",
+        "icon": "credit-card",
+        "titel": "Payment",
+        "text": "Kartenzahlung in der Filiale und Zahlungsverkehr im Online-Handel aus einer Lösung.",
+        "link_text": "Mehr zu Payment",
+        "link": {
+          "url": {
+            "type": "EXTERNAL",
+            "href": "/de/commerce/payment"
+          }
+        }
+      },
+      {
+        "szene": "hub",
+        "icon": "users-three",
+        "titel": "Customer Hub",
+        "text": "Marketing, Loyalty Services und Kundenverwaltung an einem Ort, mit Kundendaten in Echtzeit.",
+        "link_text": "Mehr zum Customer Hub",
+        "link": {
+          "url": {
+            "type": "EXTERNAL",
+            "href": "/de/commerce/customer-hub"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "hinweis",
+    "label": "Hinweis unter den Karten",
+    "type": "text",
+    "default": "Szenen mit Beispielwerten, keine Abbildung der echten Oberfläche."
+  }
+]

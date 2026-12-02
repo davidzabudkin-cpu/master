@@ -59,3 +59,9 @@ Alle eigenen Module tragen das Präfix `remira-` (Ordner und CSS-Klassen). So ko
 - 1440, 390 und 360 px, `prefers-reduced-motion`, Lighthouse mobil ≥ 90 auf der Testseite.
 - Modul funktioniert zweimal auf derselben Seite.
 - Teuer-Check (`teuer-check`) Teil A und C bestanden.
+
+## 7. Gelernt (Startseite v2, 02.12.2026)
+- `position: sticky` in einem Modul wirkt nur innerhalb des HubSpot-Wrappers (`hs_cos_wrapper`), der so hoch ist wie das Modul: Kopfzeile deshalb `position: fixed` plus Abstandhalter im Modul; Bühnen dürfen sticky sein (Wrapper = ganze Bühne).
+- Basis-Regeln wie `.remira-page a { color: inherit }` schlagen Knopfklassen (weiße Schrift auf #41B6E6, Kontrast 2,3 : 1): Basis immer mit `:where(.remira-page) a` schreiben.
+- Ring in 3D: Vorderseite emissiv mit der Original-SVG als Textur, ohne Fase, dann ist der ruhende 3D-Ring pixelgleich zum Standbild (Übergabe ohne Sprung). three 0.170 bleibt mit WebGLRenderer bei rund 142 KB gzip, das Budget 140 KB ist damit knapp nicht zu halten.
+- Vorschau aus den Modulen: `child-theme/tools/build-vorschau.mjs` (HubL-Teilmenge mit Defaults aus fields.json), Prüfseite mit jedem Modul zweimal.

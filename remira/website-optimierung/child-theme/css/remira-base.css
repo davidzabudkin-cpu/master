@@ -1,0 +1,112 @@
+/* remira-base.css  Grundlagen des REMIRA-Child-Themes (Startseite v2).
+   Gilt einmal je Seite. Alle Klassen mit Präfix remira-, keine globalen Resets außer dem Nötigsten auf .remira-page.
+   Farben: Schwarz/Weiß, Akzent #41B6E6, Ringfarben nur für Ring, Punkte, Flächen. Schrift: Source Sans 3 lokal. */
+
+@font-face {
+  font-family: "Source Sans 3";
+  font-style: normal;
+  font-weight: 200 900;
+  font-display: swap;
+  src: url("../fonts/SourceSans3-wght-latin.woff2") format("woff2");
+}
+
+:root {
+  --remira-bg: #000;
+  --remira-surface: #0a0c0f;
+  --remira-card: #12161c;
+  --remira-card-2: #181d25;
+  --remira-line: rgba(255, 255, 255, .12);
+  --remira-line-2: rgba(255, 255, 255, .2);
+  --remira-text: #fff;
+  --remira-muted: #a8a8a8;
+  --remira-accent: #41b6e6;
+  --remira-r-blue: #41b6e6;
+  --remira-r-petrol: #28abba;
+  --remira-r-green: #61bd47;
+  --remira-r-yellow: #fcda34;
+  --remira-r-orange: #ff9524;
+  --remira-r-red: #f53d47;
+  --remira-font: "Source Sans 3", "Source Sans Pro", Arial, sans-serif;
+  --remira-wrap: 1200px;
+  --remira-gutter: 24px;
+  --remira-radius: 24px;
+  --remira-ease: cubic-bezier(.16, 1, .3, 1);   /* expoOut: Eintritt */
+  --remira-ease-io: cubic-bezier(.65, 0, .35, 1); /* inOut: Fahrten */
+  --remira-header-h: 72px;
+  --remira-offset: 0px;   /* z. B. Höhe eines Hinweisbands über der Kopfzeile */
+  --remira-top: calc(var(--remira-header-h) + var(--remira-offset));
+}
+
+html { overflow-x: hidden; overflow-x: clip; -webkit-text-size-adjust: 100%; scroll-padding-top: var(--remira-top); }
+body.remira-page {
+  margin: 0; background: var(--remira-bg); color: var(--remira-text);
+  font-family: var(--remira-font); font-size: 1.125rem; line-height: 1.55; font-weight: 400;
+  -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility;
+  overflow-x: hidden; overflow-x: clip;
+}
+.remira-page *, .remira-page *::before, .remira-page *::after { box-sizing: border-box; }
+.remira-page img, .remira-page svg { max-width: 100%; }
+.remira-page [hidden] { display: none !important; }
+:where(.remira-page) a { color: inherit; }
+.remira-page :focus-visible { outline: 3px solid var(--remira-accent); outline-offset: 3px; border-radius: 6px; }
+
+.remira-wrap { width: 100%; max-width: calc(var(--remira-wrap) + 2 * var(--remira-gutter)); margin: 0 auto; padding: 0 var(--remira-gutter); }
+.remira-sr { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.remira-skip { position: absolute; left: 16px; top: -64px; z-index: 100; background: var(--remira-accent); color: #000; padding: 12px 16px; border-radius: 8px; font-weight: 700; }
+.remira-skip:focus { top: 8px; }
+
+/* Icons (Phosphor light 2.1.1, Sprite im Layout) */
+.remira-ic { width: 1.2em; height: 1.2em; flex: none; fill: currentColor; vertical-align: -.22em; }
+
+/* Typografie: zwei Größenstufen je Abschnitt plus Zahl */
+.remira-eyebrow { display: block; margin: 0; font-size: 1rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--remira-muted); }
+.remira-eyebrow::before { content: ""; display: inline-block; width: 8px; height: 8px; margin: 0 10px 0 0; vertical-align: .14em; border-radius: 50%; background: var(--dot, var(--remira-accent)); }
+.remira-h2 { margin: 0; font-size: clamp(2rem, 1.35rem + 2.4vw, 3.5rem); line-height: 1.06; font-weight: 800; letter-spacing: -.015em; text-wrap: balance; }
+.remira-lead { margin: 0; font-size: clamp(1.125rem, 1.05rem + .35vw, 1.3125rem); line-height: 1.5; color: var(--remira-muted); max-width: 60ch; text-wrap: pretty; }
+.remira-section { position: relative; padding: clamp(72px, 4rem + 3vw, 128px) 0; }
+.remira-section-head { display: grid; gap: 16px; margin-bottom: clamp(40px, 2rem + 2vw, 64px); max-width: 760px; }
+
+/* Knöpfe: ein Wortlaut „Demo anfragen“, magnetisch am Desktop (remira-base.js) */
+.remira-btn {
+  --mx: 0px; --my: 0px;
+  position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  min-height: 52px; padding: 0 28px; border-radius: 999px; border: 1px solid transparent;
+  font: 700 1.0625rem/1 var(--remira-font); text-decoration: none; white-space: nowrap; cursor: pointer;
+  transform: translate3d(var(--mx), var(--my), 0);
+  transition: transform .5s var(--remira-ease), background-color .25s, border-color .25s, color .25s;
+}
+.remira-btn > span { display: inline-flex; align-items: center; gap: 10px; transform: translate3d(var(--mx), var(--my), 0); transition: transform .5s var(--remira-ease); }
+.remira-btn--primary { background: var(--remira-accent); color: #000; }
+.remira-btn--primary:hover { background: #6cc7ed; }
+.remira-btn--ghost { background: transparent; color: #fff; border-color: var(--remira-line-2); }
+.remira-btn--ghost:hover { border-color: #fff; }
+.remira-btn .remira-ic { transition: transform .4s var(--remira-ease); }
+.remira-btn:hover .remira-ic { transform: translateX(3px); }
+
+.remira-tlink { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 700; text-decoration: none; color: #fff; }
+.remira-tlink .remira-ic { color: var(--remira-accent); transition: transform .4s var(--remira-ease); }
+.remira-tlink:hover .remira-ic { transform: translateX(4px); }
+.remira-tlink span { background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: background-size .4s var(--remira-ease); }
+.remira-tlink:hover span { background-size: 100% 1px; }
+
+/* Einblenden mit Staffel: Endzustand ohne JS und bei reduzierter Bewegung sichtbar */
+@media (prefers-reduced-motion: no-preference) {
+  .remira-js [data-reveal] {
+    opacity: 0; transform: translate3d(0, 24px, 0);
+    transition: opacity .6s var(--remira-ease), transform .6s var(--remira-ease);
+    transition-delay: calc(var(--i, 0) * 70ms);
+  }
+  .remira-js [data-reveal].is-in { opacity: 1; transform: none; }
+}
+
+/* Reduzierte Bewegung: keine Animation, keine Übergänge */
+@media (prefers-reduced-motion: reduce) {
+  .remira-page *, .remira-page *::before, .remira-page *::after {
+    animation-duration: 1ms !important; animation-iteration-count: 1 !important; animation-delay: 0s !important;
+    transition-duration: 1ms !important; transition-delay: 0s !important; scroll-behavior: auto !important;
+  }
+}
+@media (max-width: 767px) {
+  :root { --remira-header-h: 64px; }
+  body.remira-page { font-size: 1.0625rem; }
+}

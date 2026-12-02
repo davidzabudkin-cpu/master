@@ -1,0 +1,38 @@
+{# REMIRA Hero mit Ring. Endzustand steht im HTML (Standbild), 3D wird am Desktop nur ergänzt. #}
+{% set uid = 'rr-' ~ name %}
+{% set ring_src = module.ring_bild.src or get_asset_url('../../images/remira-bildmarke.svg') %}
+<section class="remira-hero" data-remira-hero aria-labelledby="{{ uid }}-title">
+  <div class="remira-hero__glow" aria-hidden="true"></div>
+  <div class="remira-wrap remira-hero__in">
+    <div class="remira-hero__ring" data-remira-ring{% if module.ring_3d %} data-ring3d-src="{{ get_asset_url('../../js/remira-ring3d.js') }}"{% endif %}>
+      <img class="remira-hero__ring-img" src="{{ ring_src }}" alt="{{ module.ring_bild.alt }}" width="319" height="292" fetchpriority="high" decoding="async">
+    </div>
+    <div class="remira-hero__text">
+      <p class="remira-eyebrow remira-hero__in-1">{{ module.eyebrow }}</p>
+      <{{ module.ebene }} class="remira-hero__title remira-hero__in-2" id="{{ uid }}-title">{{ module.headline }}</{{ module.ebene }}>
+      <p class="remira-lead remira-hero__lead remira-hero__in-3">{{ module.lead }}</p>
+      {% if module.cta.text %}
+      <div class="remira-hero__actions remira-hero__in-4">
+        <a class="remira-btn remira-btn--primary remira-hero__cta" href="{{ module.cta.link.url.href }}" data-magnet><span>{{ module.cta.text }}<svg class="remira-ic" aria-hidden="true"><use href="#ri-arrow-right"></use></svg></span></a>
+      </div>
+      {% endif %}
+    </div>
+    {% if module.einstiege %}
+    <div class="remira-hero__ways remira-hero__in-5">
+      <p class="remira-hero__ways-label">{{ module.einstiege_label }}</p>
+      <ul class="remira-hero__ways-list">
+        {% for w in module.einstiege %}
+        <li>
+          <a class="remira-hero__way" href="{{ w.link.url.href }}">
+            <span class="remira-hero__way-dot" style="--dot: {{ w.farbe }}" aria-hidden="true"></span>
+            <span class="remira-hero__way-t">{{ w.titel }}</span>
+            {% if w.text %}<span class="remira-hero__way-s">{{ w.text }}</span>{% endif %}
+            <svg class="remira-ic remira-hero__way-i" aria-hidden="true"><use href="#ri-arrow-up-right"></use></svg>
+          </a>
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+  </div>
+</section>

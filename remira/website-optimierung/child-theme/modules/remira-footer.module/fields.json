@@ -1,0 +1,328 @@
+[
+  {
+    "name": "logo",
+    "label": "Logo (Original-Datei)",
+    "type": "image",
+    "responsive": true,
+    "help_text": "Leer lassen: REMIRA_Logo_white.png aus dem Theme.",
+    "default": {
+      "src": "",
+      "alt": "REMIRA",
+      "width": 153,
+      "height": 28,
+      "loading": "lazy"
+    }
+  },
+  {
+    "name": "adresse",
+    "label": "Anschrift",
+    "type": "text",
+    "default": "REMIRA GmbH, Phoenixplatz 2, 44263 Dortmund"
+  },
+  {
+    "name": "spalten",
+    "label": "Spalten",
+    "type": "group",
+    "occurrence": {
+      "min": 1,
+      "max": 5,
+      "default": 4
+    },
+    "children": [
+      {
+        "name": "titel",
+        "label": "Titel",
+        "type": "text",
+        "default": "Spalte"
+      },
+      {
+        "name": "links",
+        "label": "Links",
+        "type": "group",
+        "occurrence": {
+          "min": 1,
+          "max": 8,
+          "default": 4
+        },
+        "children": [
+          {
+            "name": "text",
+            "label": "Text",
+            "type": "text",
+            "default": "Link"
+          },
+          {
+            "name": "link",
+            "label": "Ziel",
+            "type": "link",
+            "default": {
+              "url": {
+                "type": "EXTERNAL",
+                "href": "#"
+              },
+              "open_in_new_tab": false
+            }
+          }
+        ]
+      }
+    ],
+    "default": [
+      {
+        "titel": "Commerce",
+        "links": [
+          {
+            "text": "Kasse (POS)",
+            "link": {
+              "url": {
+                "type": "EXTERNAL",
+                "href": "/de/commerce/point-of-sale"
+              }
+            }
+          },
+          {
+            "text": "Warenwirtschaft",
+            "link": {
+              "url": {
+                "type": "EXTERNAL",
+                "href": "/de/commerce/warenwirtschaft"
+              }
+            }
+          },
+          {
+            "text": "Order Management",
+            "link": {
+              "url": {
+                "type": "EXTERNAL",
+                "href": "/de/order-management-software"
+              }
+            }
+          },
+          {
+            "text": "Filial-App",
+            "link": {
+              "url": {
+                "type": "EXTERNAL",
+                "href": "/de/commerce/mobile-store-management"
+              }
+            }
+          },
+          {
+            "text": "Payment",
+            "link": {
+              "url": {
+                "type": "EXTERNAL",
+                "href": "/de/commerce/payment"
+              }
+            }
+          },
+          {
+            "text": "Customer Hub",
+            "link": {
+              "url": {
+                "type": "EXTERNAL",
+                "href": "/de/commerce/customer-hub"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "titel": "Supply Chain",
+        "links": [
+          {
+            "text": "IBP und S&OP",
+            "link": {
+              "url": {
+                "type": "EXTERNAL",
+                "href": "#"
+              }
+            }
+          },
+          {
+            "text": "Absatzprognose und Bestandsmanagement",
+            "link": {
+              "url": {
+                "type": "EXTERNAL",
+                "href": "#"
+              }
+            }
+          },
+          {
+            "text": "Lieferantenmanagement",
+            "link": {
+              "url": {
+                "type": "EXTERNAL",
+                "href": "#"
+              }
+            }
+          },
+          {
+            "text": "Stichprobeninventur",
+            "link": {
+              "url": {
+                "type": "EXTERNAL",
+                "href": "#"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "titel": "Wissen",
+        "links": [
+          {
+            "text": "Webinare und Events",
+            "link": {
+              "url": {
+                "type": "EXTERNAL",
+                "href": "#"
+              }
+            }
+          },
+          {
+            "text": "Blog",
+            "link": {
+              "url": {
+                "type": "EXTERNAL",
+                "href": "#"
+              }
+            }
+          },
+          {
+            "text": "Glossar",
+            "link": {
+              "url": {
+                "type": "EXTERNAL",
+                "href": "#"
+              }
+            }
+          },
+          {
+            "text": "Whitepaper",
+            "link": {
+              "url": {
+                "type": "EXTERNAL",
+                "href": "#"
+              }
+            }
+          },
+          {
+            "text": "Newsletter",
+            "link": {
+              "url": {
+                "type": "EXTERNAL",
+                "href": "#"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "titel": "Unternehmen",
+        "links": [
+          {
+            "text": "Über uns",
+            "link": {
+              "url": {
+                "type": "EXTERNAL",
+                "href": "#"
+              }
+            }
+          },
+          {
+            "text": "Fakten",
+            "link": {
+              "url": {
+                "type": "EXTERNAL",
+                "href": "/de/fakten"
+              }
+            }
+          },
+          {
+            "text": "Karriere",
+            "link": {
+              "url": {
+                "type": "EXTERNAL",
+                "href": "#"
+              }
+            }
+          },
+          {
+            "text": "Kontakt",
+            "link": {
+              "url": {
+                "type": "EXTERNAL",
+                "href": "/de/kontakt"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "rechtliches",
+    "label": "Rechtliches",
+    "type": "group",
+    "occurrence": {
+      "min": 1,
+      "max": 5,
+      "default": 3
+    },
+    "children": [
+      {
+        "name": "text",
+        "label": "Text",
+        "type": "text",
+        "default": "Impressum"
+      },
+      {
+        "name": "link",
+        "label": "Ziel",
+        "type": "link",
+        "default": {
+          "url": {
+            "type": "EXTERNAL",
+            "href": "#"
+          },
+          "open_in_new_tab": false
+        }
+      }
+    ],
+    "default": [
+      {
+        "text": "Impressum",
+        "link": {
+          "url": {
+            "type": "EXTERNAL",
+            "href": "/de/impressum"
+          }
+        }
+      },
+      {
+        "text": "Datenschutz",
+        "link": {
+          "url": {
+            "type": "EXTERNAL",
+            "href": "/de/datenschutz"
+          }
+        }
+      },
+      {
+        "text": "Cookie-Einstellungen",
+        "link": {
+          "url": {
+            "type": "EXTERNAL",
+            "href": "#"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "copyright",
+    "label": "Copyright",
+    "type": "text",
+    "default": "© REMIRA GmbH"
+  }
+]

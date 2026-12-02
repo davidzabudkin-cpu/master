@@ -1,0 +1,78 @@
+[
+  {
+    "name": "titel",
+    "label": "Überschrift (H2)",
+    "type": "text",
+    "default": "Sehen, was REMIRA für Ihr Unternehmen leistet."
+  },
+  {
+    "name": "lead",
+    "label": "Satz",
+    "type": "text",
+    "default": "Kostenlos und unverbindlich: Wir zeigen, welche Lösung zu Ihrem Unternehmen passt, und beantworten Ihre Fragen."
+  },
+  {
+    "name": "cta",
+    "label": "Knopf",
+    "type": "group",
+    "children": [
+      {
+        "name": "text",
+        "label": "Beschriftung (einheitlich)",
+        "type": "text",
+        "default": "Demo anfragen"
+      },
+      {
+        "name": "link",
+        "label": "Ziel",
+        "type": "link",
+        "default": {
+          "url": {
+            "type": "EXTERNAL",
+            "href": "/de/demo"
+          },
+          "open_in_new_tab": false
+        }
+      }
+    ]
+  },
+  {
+    "name": "zweit",
+    "label": "Zweiter Link (Text)",
+    "type": "group",
+    "children": [
+      {
+        "name": "text",
+        "label": "Beschriftung",
+        "type": "text",
+        "default": "Showroom in Dortmund besuchen"
+      },
+      {
+        "name": "link",
+        "label": "Ziel",
+        "type": "link",
+        "default": {
+          "url": {
+            "type": "EXTERNAL",
+            "href": "/de/kontakt"
+          },
+          "open_in_new_tab": false
+        }
+      }
+    ]
+  },
+  {
+    "name": "ring_bild",
+    "label": "Ring (Original-Bildmarke)",
+    "type": "image",
+    "responsive": true,
+    "help_text": "Leer lassen: Bildmarke aus dem Theme. Nie nachzeichnen.",
+    "default": {
+      "src": "",
+      "alt": "",
+      "width": 319,
+      "height": 292,
+      "loading": "lazy"
+    }
+  }
+]

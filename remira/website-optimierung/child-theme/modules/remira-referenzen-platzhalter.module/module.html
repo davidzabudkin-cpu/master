@@ -1,0 +1,26 @@
+{# REMIRA Referenzen, Platzhalter. Keine Kundennamen, Logos, Zitate oder Personen bis zur Freigabe durch Marketing. #}
+{% set uid = 'rf-' ~ name %}
+<section class="remira-section remira-rf" data-remira-rf aria-labelledby="{{ uid }}-t">
+  <div class="remira-wrap">
+    <div class="remira-rf__head">
+      <div class="remira-section-head">
+        <p class="remira-eyebrow" data-reveal style="--dot:#FCDA34">{{ module.eyebrow }}</p>
+        <h2 class="remira-h2" id="{{ uid }}-t" data-reveal style="--i:1">{{ module.titel }}</h2>
+      </div>
+      {% if module.alle.text %}<a class="remira-tlink" href="{{ module.alle.link.url.href }}" data-reveal style="--i:2"><span>{{ module.alle.text }}</span><svg class="remira-ic" aria-hidden="true"><use href="#ri-arrow-right"></use></svg></a>{% endif %}
+    </div>
+    <ul class="remira-rf__grid">
+      {% for k in module.karten %}
+      <li class="remira-rf__card" data-reveal style="--i:{{ loop.index0 }}">
+        <div class="remira-rf__meta">
+          <span class="remira-rf__chip remira-rf__chip--{{ k.bereich }}">{% if k.bereich == 'supply' %}Supply Chain{% else %}Commerce{% endif %}</span>
+          <span class="remira-rf__branche">{{ k.branche }}</span>
+        </div>
+        <p class="remira-rf__kpi">{{ k.kennzahl }}</p>
+        <h3 class="remira-rf__title">{{ k.titel }}</h3>
+        <a class="remira-tlink remira-rf__link" href="{{ k.link.url.href }}"><span>{{ module.linktext }}</span><span class="remira-sr">: {{ k.branche }}</span><svg class="remira-ic" aria-hidden="true"><use href="#ri-arrow-right"></use></svg></a>
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+</section>

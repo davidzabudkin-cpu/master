@@ -1,0 +1,18 @@
+/* remira-zb  Zahlenband: vier Zahlen, Tabellenziffern, Endwert steht. */
+.remira-zb { border-top: 1px solid rgba(255, 255, 255, .08); }
+.remira-zb__list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--remira-line); }
+.remira-zb__item { display: grid; align-content: start; gap: 12px; padding: 32px 24px 0 0; }
+.remira-zb__item + .remira-zb__item { padding-left: 24px; border-left: 1px solid var(--remira-line); }
+.remira-zb__dot { width: 10px; height: 10px; border-radius: 50%; background: var(--dot); }
+.remira-zb__v { display: flex; align-items: baseline; gap: 8px; font-size: clamp(3rem, 2rem + 3vw, 4.5rem); line-height: 1; font-weight: 800; letter-spacing: -.02em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.remira-zb__v small { font-size: 1.125rem; font-weight: 600; letter-spacing: 0; color: var(--remira-muted); }
+.remira-zb__n { display: inline-block; min-width: var(--w, auto); }
+.remira-zb__k { font-size: 1.0625rem; line-height: 1.4; color: #d9d9d9; max-width: 22ch; }
+.remira-zb__src { margin: 40px 0 0; font-size: 1rem; color: var(--remira-muted); }
+@media (max-width: 599px) { .remira-zb__v { font-size: 2.5rem; gap: 6px; } .remira-zb__v small { font-size: 1rem; } }
+@media (max-width: 899px) {
+  .remira-zb__list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .remira-zb__item { padding: 28px 16px 28px 0; border-bottom: 1px solid var(--remira-line); }
+  .remira-zb__item + .remira-zb__item { padding-left: 0; border-left: 0; }
+  .remira-zb__item:nth-child(even) { padding-left: 20px; border-left: 1px solid var(--remira-line); }
+}

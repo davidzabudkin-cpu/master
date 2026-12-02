@@ -1,0 +1,54 @@
+{# REMIRA Scroll-Bühne „Chaos zu Ordnung“. Ohne JS und bei reduzierter Bewegung: alle drei Texte untereinander, Bild im Endzustand.
+   Mit JS (.is-live): sticky Bühne, drei Zustände, Text steht im Zustand still, nur das Bild folgt dem Scroll. #}
+{% set uid = 'rb-' ~ name %}
+{% set ring_src = module.ring_bild.src or get_asset_url('../../images/remira-bildmarke.svg') %}
+<section class="remira-buehne" data-remira-buehne data-hoehe="{{ module.hoehe }}"{% if is_in_editor %} data-editor="1"{% endif %} aria-labelledby="{{ uid }}-t1">
+  <div class="remira-buehne__sticky">
+    <div class="remira-wrap remira-buehne__grid">
+      <div class="remira-buehne__text">
+        <ol class="remira-buehne__steps" aria-hidden="true">
+          {% for s in module.schritte %}<li class="remira-buehne__step"><span></span></li>{% endfor %}
+        </ol>
+        <div class="remira-buehne__states">
+          {% for s in module.schritte %}
+          <div class="remira-buehne__state" data-state="{{ loop.index0 }}">
+            <p class="remira-eyebrow" style="--dot: {% if loop.index == 1 %}#F53D47{% elif loop.index == 2 %}#41B6E6{% else %}#61BD47{% endif %}">{{ s.kicker }}</p>
+            <h2 class="remira-buehne__title" id="{{ uid }}-t{{ loop.index }}">{{ s.titel }}</h2>
+            <p class="remira-buehne__lead">{{ s.text }}</p>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      <div class="remira-buehne__visual" aria-hidden="true">
+        <div class="remira-buehne__box">
+          <ul class="remira-buehne__tags">
+            {% for t in module.etiketten %}
+            <li class="remira-buehne__tag remira-buehne__tag--{{ t.gruppe }}{% if not t.mobil %} remira-buehne__tag--desk{% endif %}" data-g="{{ t.gruppe }}">
+              <svg class="remira-ic"><use href="#ri-{{ t.icon }}"></use></svg><span>{{ t.text }}</span>
+            </li>
+            {% endfor %}
+          </ul>
+          <img class="remira-buehne__ring" src="{{ ring_src }}" alt="" width="319" height="292" loading="lazy" decoding="async">
+          <div class="remira-buehne__card">
+            <div class="remira-buehne__card-head">
+              <span class="remira-buehne__card-ic"><svg class="remira-ic"><use href="#ri-package"></use></svg></span>
+              <span class="remira-buehne__card-t">{{ module.ergebnis.titel }}</span>
+              <span class="remira-buehne__card-note">{{ module.ergebnis.hinweis }}</span>
+            </div>
+            <dl class="remira-buehne__rows">
+              {% for z in module.ergebnis.zeilen %}
+              <div class="remira-buehne__row"><dt>{{ z.label }}</dt><dd>{{ z.wert }}</dd></div>
+              {% endfor %}
+            </dl>
+            <div class="remira-buehne__chan">
+              <span class="remira-buehne__chan-l">{{ module.ergebnis.kanaele_label }}</span>
+              {% for k in module.ergebnis.kanaele %}
+              <span class="remira-buehne__pill"><span class="remira-buehne__ok"><svg class="remira-ic"><use href="#ri-check-bold"></use></svg></span>{{ k.text }}</span>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

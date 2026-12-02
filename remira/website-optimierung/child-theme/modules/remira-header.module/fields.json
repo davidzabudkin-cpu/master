@@ -1,0 +1,160 @@
+[
+  {
+    "name": "logo",
+    "label": "Logo (Original-Datei REMIRA_Logo_white.png)",
+    "type": "image",
+    "responsive": true,
+    "help_text": "Leer lassen: Original-Logo aus dem Theme-Ordner images/ wird genutzt. Nur Original-Dateien aus dem Logo-Pack verwenden.",
+    "default": {
+      "src": "",
+      "alt": "REMIRA",
+      "width": 153,
+      "height": 28,
+      "loading": "eager"
+    }
+  },
+  {
+    "name": "logo_link",
+    "label": "Logo-Ziel",
+    "type": "link",
+    "default": {
+      "url": {
+        "type": "EXTERNAL",
+        "href": "/de"
+      },
+      "open_in_new_tab": false
+    }
+  },
+  {
+    "name": "menue",
+    "label": "Hauptmenü",
+    "type": "group",
+    "occurrence": {
+      "min": 1,
+      "max": 9,
+      "default": 7
+    },
+    "children": [
+      {
+        "name": "label",
+        "label": "Beschriftung",
+        "type": "text",
+        "default": "Menüpunkt"
+      },
+      {
+        "name": "link",
+        "label": "Ziel",
+        "type": "link",
+        "default": {
+          "url": {
+            "type": "EXTERNAL",
+            "href": "#"
+          },
+          "open_in_new_tab": false
+        }
+      }
+    ],
+    "default": [
+      {
+        "label": "Commerce",
+        "link": {
+          "url": {
+            "type": "EXTERNAL",
+            "href": "/de/commerce"
+          }
+        }
+      },
+      {
+        "label": "Supply Chain",
+        "link": {
+          "url": {
+            "type": "EXTERNAL",
+            "href": "/de/supply-chain"
+          }
+        }
+      },
+      {
+        "label": "Plattform",
+        "link": {
+          "url": {
+            "type": "EXTERNAL",
+            "href": "/de/remira-platform"
+          }
+        }
+      },
+      {
+        "label": "Branchen",
+        "link": {
+          "url": {
+            "type": "EXTERNAL",
+            "href": "/de/branchen"
+          }
+        }
+      },
+      {
+        "label": "Referenzen",
+        "link": {
+          "url": {
+            "type": "EXTERNAL",
+            "href": "/de/referenzen"
+          }
+        }
+      },
+      {
+        "label": "Wissen",
+        "link": {
+          "url": {
+            "type": "EXTERNAL",
+            "href": "/de/wissen"
+          }
+        }
+      },
+      {
+        "label": "Unternehmen",
+        "link": {
+          "url": {
+            "type": "EXTERNAL",
+            "href": "/de/unternehmen"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "cta",
+    "label": "Knopf",
+    "type": "group",
+    "children": [
+      {
+        "name": "text",
+        "label": "Beschriftung (einheitlich)",
+        "type": "text",
+        "default": "Demo anfragen"
+      },
+      {
+        "name": "link",
+        "label": "Ziel",
+        "type": "link",
+        "default": {
+          "url": {
+            "type": "EXTERNAL",
+            "href": "/de/demo"
+          },
+          "open_in_new_tab": false
+        }
+      }
+    ]
+  },
+  {
+    "name": "menue_label",
+    "label": "Beschriftung Menüknopf (Bildschirmleser)",
+    "type": "text",
+    "default": "Menü öffnen"
+  },
+  {
+    "name": "menue_label_zu",
+    "label": "Beschriftung Menüknopf geöffnet (Bildschirmleser)",
+    "type": "text",
+    "default": "Menü schließen"
+  }
+]

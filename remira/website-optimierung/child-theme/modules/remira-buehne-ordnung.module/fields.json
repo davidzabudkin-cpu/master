@@ -1,0 +1,379 @@
+[
+  {
+    "name": "schritte",
+    "label": "Zustände (genau drei: Chaos, Ordnung, Ergebnis)",
+    "type": "group",
+    "occurrence": {
+      "min": 3,
+      "max": 3,
+      "default": 3
+    },
+    "help_text": "Jeder Zustand steht still, solange er sichtbar ist. Lesezeit: höchstens 25 Wörter je Zustand.",
+    "children": [
+      {
+        "name": "kicker",
+        "label": "Dachzeile",
+        "type": "text",
+        "default": ""
+      },
+      {
+        "name": "titel",
+        "label": "Überschrift (H2)",
+        "type": "text",
+        "default": ""
+      },
+      {
+        "name": "text",
+        "label": "Satz",
+        "type": "text",
+        "default": ""
+      }
+    ],
+    "default": [
+      {
+        "kicker": "Heute",
+        "titel": "Bestände, Preise und Bestellungen liegen verteilt.",
+        "text": "Shop, Filiale und Backend arbeiten mit getrennten Daten. Der Abgleich passiert per Hand."
+      },
+      {
+        "kicker": "Mit REMIRA",
+        "titel": "Die Software verbindet Online-Shop, Marktplätze und Filialen.",
+        "text": "Änderungen an Artikeldaten, Preisen und Beständen werden automatisch abgeglichen."
+      },
+      {
+        "kicker": "Ergebnis",
+        "titel": "Eine Datenbasis für alle Kanäle.",
+        "text": "Bestände, Preise, Produktdaten, Kundendaten und Bestellungen in Echtzeit, im Shop, in der Filiale und an der Kasse."
+      }
+    ]
+  },
+  {
+    "name": "etiketten",
+    "label": "Etiketten im Chaos",
+    "type": "group",
+    "occurrence": {
+      "min": 4,
+      "max": 14,
+      "default": 12
+    },
+    "help_text": "Problem-Etiketten (rot) verschwinden im Ring, die übrigen ordnen sich um den Ring.",
+    "children": [
+      {
+        "name": "text",
+        "label": "Text",
+        "type": "text",
+        "default": "Etikett"
+      },
+      {
+        "name": "icon",
+        "label": "Icon (Phosphor light)",
+        "type": "choice",
+        "default": "package",
+        "choices": [
+          [
+            "table",
+            "table"
+          ],
+          [
+            "warning",
+            "warning"
+          ],
+          [
+            "laptop",
+            "laptop"
+          ],
+          [
+            "squares-four",
+            "squares-four"
+          ],
+          [
+            "storefront",
+            "storefront"
+          ],
+          [
+            "cash-register",
+            "cash-register"
+          ],
+          [
+            "device-mobile",
+            "device-mobile"
+          ],
+          [
+            "package",
+            "package"
+          ],
+          [
+            "tag",
+            "tag"
+          ],
+          [
+            "barcode",
+            "barcode"
+          ],
+          [
+            "user",
+            "user"
+          ],
+          [
+            "shopping-cart",
+            "shopping-cart"
+          ],
+          [
+            "receipt",
+            "receipt"
+          ],
+          [
+            "credit-card",
+            "credit-card"
+          ],
+          [
+            "truck",
+            "truck"
+          ],
+          [
+            "warehouse",
+            "warehouse"
+          ],
+          [
+            "users-three",
+            "users-three"
+          ],
+          [
+            "map-pin",
+            "map-pin"
+          ]
+        ]
+      },
+      {
+        "name": "gruppe",
+        "label": "Art",
+        "type": "choice",
+        "default": "kanal",
+        "choices": [
+          [
+            "kanal",
+            "Kanal"
+          ],
+          [
+            "daten",
+            "Daten"
+          ],
+          [
+            "problem",
+            "Problem (rot)"
+          ]
+        ]
+      },
+      {
+        "name": "mobil",
+        "label": "Auf dem Handy zeigen",
+        "type": "boolean",
+        "default": true
+      }
+    ],
+    "default": [
+      {
+        "text": "Tabelle",
+        "icon": "table",
+        "gruppe": "problem",
+        "mobil": true
+      },
+      {
+        "text": "Online-Shop",
+        "icon": "laptop",
+        "gruppe": "kanal",
+        "mobil": true
+      },
+      {
+        "text": "Bestand",
+        "icon": "package",
+        "gruppe": "daten",
+        "mobil": true
+      },
+      {
+        "text": "Marktplatz",
+        "icon": "squares-four",
+        "gruppe": "kanal",
+        "mobil": false
+      },
+      {
+        "text": "Preis",
+        "icon": "tag",
+        "gruppe": "daten",
+        "mobil": false
+      },
+      {
+        "text": "Filiale",
+        "icon": "storefront",
+        "gruppe": "kanal",
+        "mobil": true
+      },
+      {
+        "text": "Abgleich per Hand",
+        "icon": "warning",
+        "gruppe": "problem",
+        "mobil": true
+      },
+      {
+        "text": "Produktdaten",
+        "icon": "barcode",
+        "gruppe": "daten",
+        "mobil": false
+      },
+      {
+        "text": "Kasse",
+        "icon": "cash-register",
+        "gruppe": "kanal",
+        "mobil": true
+      },
+      {
+        "text": "Kundendaten",
+        "icon": "user",
+        "gruppe": "daten",
+        "mobil": false
+      },
+      {
+        "text": "App",
+        "icon": "device-mobile",
+        "gruppe": "kanal",
+        "mobil": false
+      },
+      {
+        "text": "Bestellung",
+        "icon": "shopping-cart",
+        "gruppe": "daten",
+        "mobil": false
+      }
+    ]
+  },
+  {
+    "name": "ergebnis",
+    "label": "Ergebnis-Karte (Beispielwerte)",
+    "type": "group",
+    "children": [
+      {
+        "name": "titel",
+        "label": "Artikel",
+        "type": "text",
+        "default": "Sneaker Modell 12, Größe 42"
+      },
+      {
+        "name": "hinweis",
+        "label": "Hinweis",
+        "type": "text",
+        "default": "Beispielwerte"
+      },
+      {
+        "name": "zeilen",
+        "label": "Zeilen",
+        "type": "group",
+        "occurrence": {
+          "min": 1,
+          "max": 4,
+          "default": 3
+        },
+        "children": [
+          {
+            "name": "label",
+            "label": "Bezeichnung",
+            "type": "text",
+            "default": "Bestand"
+          },
+          {
+            "name": "wert",
+            "label": "Wert",
+            "type": "text",
+            "default": "2 Stück"
+          }
+        ],
+        "default": [
+          {
+            "label": "Bestand",
+            "wert": "2 Stück"
+          },
+          {
+            "label": "Preis",
+            "wert": "89,90 €"
+          },
+          {
+            "label": "Bestellungen",
+            "wert": "1 neu"
+          }
+        ]
+      },
+      {
+        "name": "kanaele_label",
+        "label": "Beschriftung Kanäle",
+        "type": "text",
+        "default": "Gleicher Stand in:"
+      },
+      {
+        "name": "kanaele",
+        "label": "Kanäle",
+        "type": "group",
+        "occurrence": {
+          "min": 1,
+          "max": 6,
+          "default": 4
+        },
+        "children": [
+          {
+            "name": "text",
+            "label": "Kanal",
+            "type": "text",
+            "default": "Shop"
+          }
+        ],
+        "default": [
+          {
+            "text": "Shop"
+          },
+          {
+            "text": "Filiale"
+          },
+          {
+            "text": "Kasse"
+          },
+          {
+            "text": "App"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "ring_bild",
+    "label": "Ring (Original-Bildmarke)",
+    "type": "image",
+    "responsive": true,
+    "help_text": "Leer lassen: Bildmarke aus dem Theme. Nie nachzeichnen.",
+    "default": {
+      "src": "",
+      "alt": "",
+      "width": 319,
+      "height": 292,
+      "loading": "lazy"
+    }
+  },
+  {
+    "name": "hoehe",
+    "label": "Scroll-Länge am Desktop",
+    "type": "choice",
+    "default": "320",
+    "help_text": "In Bildschirmhöhen. Am Handy immer 220.",
+    "choices": [
+      [
+        "260",
+        "kurz (260)"
+      ],
+      [
+        "320",
+        "normal (320)"
+      ],
+      [
+        "380",
+        "lang (380)"
+      ]
+    ]
+  }
+]

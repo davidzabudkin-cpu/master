@@ -1,0 +1,9 @@
+{
+  "label": "REMIRA Child (CLEAN Pro)",
+  "preview_path": "./templates/remira-start.html",
+  "screenshot_path": "./vorschau/screenshots/1440-oben.jpg",
+  "extends": "ZU-KLAEREN/clean-pro",
+  "author": { "name": "REMIRA Marketing", "email": "", "url": "https://www.remira.com" },
+  "version": "0.2.0",
+  "responsive_breakpoints": [{ "name": "mobile", "mobile_max_width": 767 }]
+}

@@ -1,0 +1,20 @@
+{# REMIRA Zahlenband. Zahl steht im HTML (Endwert, deutsch formatiert); der Zähler läuft nur mit JS und ohne reduzierte Bewegung. #}
+{% set uid = 'rz-' ~ name %}
+<section class="remira-section remira-zb" data-remira-zb aria-labelledby="{{ uid }}-t">
+  <div class="remira-wrap">
+    <div class="remira-section-head">
+      <p class="remira-eyebrow" data-reveal style="--dot:#61BD47">{{ module.eyebrow }}</p>
+      <h2 class="remira-h2" id="{{ uid }}-t" data-reveal style="--i:1">{{ module.titel }}</h2>
+    </div>
+    <ul class="remira-zb__list">
+      {% for z in module.zahlen %}
+      <li class="remira-zb__item" data-reveal style="--i:{{ loop.index0 }}">
+        <span class="remira-zb__dot" style="--dot: {{ z.farbe }}" aria-hidden="true"></span>
+        <span class="remira-zb__v">{% if z.vorsatz %}<small>{{ z.vorsatz }}</small>{% endif %}<span class="remira-zb__n" data-count="{{ z.wert }}">{{ z.wert|format_number('de') }}</span></span>
+        <span class="remira-zb__k">{{ z.label }}</span>
+      </li>
+      {% endfor %}
+    </ul>
+    {% if module.quelle %}<p class="remira-zb__src">{{ module.quelle }}</p>{% endif %}
+  </div>
+</section>

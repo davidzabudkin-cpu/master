@@ -1,0 +1,8 @@
+{
+  "label": "REMIRA Referenzen (Platzhalter bis zur Freigabe)",
+  "icon": "",
+  "is_available_for_new_content": true,
+  "global": false,
+  "host_template_types": ["PAGE"],
+  "content_types": ["SITE_PAGE", "LANDING_PAGE"]
+}

@@ -1,0 +1,15 @@
+{
+  "name": "remira-child-theme",
+  "private": true,
+  "description": "REMIRA Child-Theme für CLEAN Pro: Werkzeuge für Vorschau, Icons und 3D-Ring. Nur Entwicklung, nichts davon wird in HubSpot hochgeladen außer den gebauten Dateien.",
+  "license": "UNLICENSED",
+  "scripts": {
+    "icons": "node tools/build-icons.mjs",
+    "ring3d": "node tools/build-ring3d.mjs",
+    "vorschau": "node tools/build-vorschau.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.24.0",
+    "three": "0.170.0"
+  }
+}

@@ -1,0 +1,28 @@
+<!--
+  templateType: none
+-->
+{# Grundlayout des REMIRA-Child-Themes: Schrift, Basis-CSS, Icon-Sprite, Kopf- und Fußzeile.
+   Pfade zu CLEAN Pro (extends) sind zu klären; bis dahin eigenständig lauffähig. #}
+<!doctype html>
+<html lang="{{ html_lang }}" {{ html_lang_dir }}>
+<head>
+  <meta charset="utf-8">
+  <title>{{ page_meta.html_title }}</title>
+  <meta name="description" content="{{ page_meta.meta_description }}">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="preload" href="{{ get_asset_url('../../fonts/SourceSans3-wght-latin.woff2') }}" as="font" type="font/woff2" crossorigin>
+  {{ require_css(get_asset_url('../../css/remira-base.css')) }}
+  {{ standard_header_includes }}
+</head>
+<body class="remira-page">
+  <a class="remira-skip" href="#main">Zum Inhalt</a>
+  {% include "../partials/remira-icons.html" %}
+  {% module "remira_header" path="../../modules/remira-header.module", label="Kopfzeile" %}
+  <main id="main">
+    {% block body %}{% endblock body %}
+  </main>
+  {% module "remira_footer" path="../../modules/remira-footer.module", label="Fußzeile" %}
+  {{ require_js(get_asset_url('../../js/remira-base.js'), 'footer') }}
+  {{ standard_footer_includes }}
+</body>
+</html>

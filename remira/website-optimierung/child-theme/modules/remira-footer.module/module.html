@@ -1,0 +1,27 @@
+{# REMIRA Fußzeile: Logo, Anschrift, Linkspalten, Rechtliches. #}
+{% set uid = 'rft-' ~ name %}
+{% set logo_src = module.logo.src or get_asset_url('../../images/REMIRA_Logo_white.png') %}
+<footer class="remira-footer" data-remira-footer>
+  <div class="remira-wrap">
+    <div class="remira-footer__top">
+      <div class="remira-footer__brand">
+        <img src="{{ logo_src }}" alt="{{ module.logo.alt or 'REMIRA' }}" width="153" height="28" loading="lazy" decoding="async">
+        <p>{{ module.adresse }}</p>
+      </div>
+      <nav class="remira-footer__cols" aria-label="Fußzeile">
+        {% for s in module.spalten %}
+        <div class="remira-footer__col">
+          <h2 class="remira-footer__t" id="{{ uid }}-c{{ loop.index }}">{{ s.titel }}</h2>
+          <ul aria-labelledby="{{ uid }}-c{{ loop.index }}">
+            {% for l in s.links %}<li><a href="{{ l.link.url.href }}">{{ l.text }}</a></li>{% endfor %}
+          </ul>
+        </div>
+        {% endfor %}
+      </nav>
+    </div>
+    <div class="remira-footer__bot">
+      <span>{{ module.copyright }}</span>
+      <ul>{% for r in module.rechtliches %}<li><a href="{{ r.link.url.href }}">{{ r.text }}</a></li>{% endfor %}</ul>
+    </div>
+  </div>
+</footer>

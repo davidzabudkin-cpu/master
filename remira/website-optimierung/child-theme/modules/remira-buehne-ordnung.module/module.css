@@ -1,0 +1,75 @@
+/* remira-buehne  Scroll-Bühne „Chaos zu Ordnung“.
+   Grundzustand (ohne JS, reduzierte Bewegung, HubSpot-Editor): alle Texte untereinander, Bild im Endzustand.
+   .is-live (JS): sticky, ein Text je Zustand, Bild folgt dem Scroll (nur transform/opacity). */
+.remira-buehne { position: relative; background: var(--remira-bg); padding: clamp(80px, 8vw, 140px) 0; }
+.remira-buehne__grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(32px, 5vw, 80px); align-items: center; }
+.remira-buehne__steps { list-style: none; margin: 0 0 32px; padding: 0; display: none; gap: 8px; }
+.remira-buehne__step { width: 40px; height: 4px; border-radius: 2px; background: rgba(255, 255, 255, .16); overflow: hidden; }
+.remira-buehne__step span { display: block; width: 100%; height: 100%; background: #fff; transform: scaleX(0); transform-origin: left; transition: transform .5s var(--remira-ease); }
+.remira-buehne__step.is-on span { transform: none; }
+.remira-buehne__states { display: grid; gap: 48px; }
+.remira-buehne__state { display: grid; gap: 16px; align-content: start; }
+.remira-buehne__title { margin: 0; font-size: clamp(1.875rem, 1.3rem + 2vw, 3rem); line-height: 1.08; font-weight: 800; letter-spacing: -.015em; text-wrap: balance; }
+.remira-buehne__lead { margin: 0; font-size: clamp(1.0625rem, 1rem + .3vw, 1.25rem); color: var(--remira-muted); max-width: 44ch; }
+
+.remira-buehne__visual { display: grid; place-items: center; }
+.remira-buehne__box { position: relative; width: min(100%, 600px, 72svh); aspect-ratio: 1; container-type: size; }
+.remira-buehne__box::before { content: ""; position: absolute; inset: 6%; border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(65, 182, 230, .12), transparent 70%); }
+.remira-buehne__tags { list-style: none; margin: 0; padding: 0; position: absolute; inset: 0; }
+.remira-buehne__tag { position: absolute; left: 50%; top: 50%; display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px 0 12px;
+  border-radius: 12px; background: var(--remira-card); border: 1px solid var(--remira-line); color: #fff; white-space: nowrap;
+  font-size: 1rem; font-weight: 600; line-height: 1; box-shadow: 0 12px 32px rgba(0, 0, 0, .45);
+  opacity: 0; transform: translate(-50%, -50%) scale(.3); }
+.remira-buehne__tag .remira-ic { width: 20px; height: 20px; color: var(--remira-accent); }
+.remira-buehne__tag--problem { border-color: rgba(245, 61, 71, .7); background: #1c1012; }
+.remira-buehne__tag--problem .remira-ic { color: #f53d47; }
+.remira-buehne__ring { position: absolute; left: 50%; top: 50%; width: 30%; height: auto; transform: translate(-50%, -50%) translateY(-30cqh) scale(.7); }
+.remira-buehne__card { position: absolute; left: 50%; top: 50%; width: min(86%, 440px); padding: 20px; border-radius: 24px;
+  background: var(--remira-card); border: 1px solid var(--remira-line); box-shadow: 0 24px 60px rgba(0, 0, 0, .5);
+  transform: translate(-50%, -50%) translateY(10cqh); }
+.remira-buehne__card-head { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 12px; align-items: center; margin-bottom: 12px; }
+.remira-buehne__card-ic { grid-row: 1 / span 2; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: rgba(65, 182, 230, .12); color: var(--remira-accent); }
+.remira-buehne__card-ic .remira-ic { width: 24px; height: 24px; }
+.remira-buehne__card-t { font-weight: 700; font-size: 1.0625rem; line-height: 1.2; }
+.remira-buehne__card-note { font-size: .875rem; color: var(--remira-muted); }
+.remira-buehne__rows { margin: 0; display: grid; }
+.remira-buehne__row { display: flex; justify-content: space-between; align-items: center; min-height: 44px; border-top: 1px solid var(--remira-line); }
+.remira-buehne__row dt { color: var(--remira-muted); font-size: 1rem; }
+.remira-buehne__row dd { margin: 0; font-weight: 700; font-size: 1.0625rem; font-variant-numeric: tabular-nums; }
+.remira-buehne__chan { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding-top: 14px; border-top: 1px solid var(--remira-line); }
+.remira-buehne__chan-l { width: 100%; font-size: .875rem; color: var(--remira-muted); }
+.remira-buehne__pill { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px 0 6px; border-radius: 16px; background: rgba(97, 189, 71, .1); font-size: .9375rem; font-weight: 600; }
+.remira-buehne__ok { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: #61bd47; color: #000; }
+.remira-buehne__ok .remira-ic { width: 12px; height: 12px; }
+
+/* Live: sticky Bühne */
+.remira-buehne.is-live { padding: 0; height: calc(var(--h, 320) * 1svh); }
+.remira-buehne.is-live .remira-buehne__sticky { position: sticky; top: var(--remira-top); height: calc(100svh - var(--remira-top)); display: flex; align-items: center; overflow: hidden; }
+.remira-buehne.is-live .remira-buehne__steps { display: flex; }
+.remira-buehne.is-live .remira-buehne__states { gap: 0; }
+.remira-buehne.is-live .remira-buehne__state { grid-area: 1 / 1; opacity: 0; transform: translate3d(0, 12px, 0); visibility: hidden;
+  transition: opacity .3s ease, transform .3s ease, visibility 0s .3s; }
+.remira-buehne.is-live .remira-buehne__state.is-on { opacity: 1; transform: none; visibility: visible;
+  transition: opacity .55s var(--remira-ease) .18s, transform .55s var(--remira-ease) .18s, visibility 0s; }
+.remira-buehne.is-live .remira-buehne__tag, .remira-buehne.is-live .remira-buehne__ring, .remira-buehne.is-live .remira-buehne__card { will-change: transform, opacity; }
+
+@media (max-width: 899px) {
+  .remira-buehne__grid { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .remira-buehne__box { width: min(100%, 480px); aspect-ratio: 4 / 5; justify-self: center; }
+  .remira-buehne.is-live .remira-buehne__sticky { align-items: stretch; }
+  .remira-buehne.is-live .remira-buehne__grid { height: 100%; grid-template-rows: auto minmax(0, 1fr); gap: 8px; padding-top: 20px; padding-bottom: 16px; }
+  .remira-buehne.is-live .remira-buehne__visual { min-height: 0; height: 100%; }
+  .remira-buehne.is-live .remira-buehne__box { width: 100%; max-width: 480px; height: 100%; aspect-ratio: auto; }
+  .remira-buehne.is-live .remira-buehne__steps { margin-bottom: 16px; }
+  .remira-buehne__title { font-size: clamp(1.75rem, 1.2rem + 2.4vw, 2.25rem); }
+}
+@media (max-width: 599px) {
+  .remira-buehne__tag--desk { display: none; }
+  .remira-buehne__tag { height: 36px; padding: 0 12px 0 10px; font-size: .9375rem; }
+  .remira-buehne__card { padding: 14px 16px; width: min(92%, 400px); }
+  .remira-buehne__card-head { margin-bottom: 8px; }
+  .remira-buehne__row { min-height: 38px; }
+  .remira-buehne__pill { height: 30px; }
+  .remira-buehne__chan { padding-top: 10px; gap: 6px; }
+}

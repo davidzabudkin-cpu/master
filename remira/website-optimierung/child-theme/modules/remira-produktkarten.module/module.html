@@ -1,0 +1,93 @@
+{# REMIRA Produktkarten Commerce. Jede Karte: kleine gestaltete Produkt-Szene (Beispielwerte, keine echte Oberfläche),
+   Name, Nutzen, Link. Endzustand der Szene steht im HTML; Motion wird per JS nur ergänzt. Tilt nur auf der Szene, Text steht still. #}
+{% set uid = 'rp-' ~ name %}
+<section class="remira-section remira-pk" data-remira-pk aria-labelledby="{{ uid }}-t">
+  <div class="remira-wrap">
+    <div class="remira-pk__head">
+      <div class="remira-section-head">
+        <p class="remira-eyebrow" data-reveal>{{ module.eyebrow }}</p>
+        <h2 class="remira-h2" id="{{ uid }}-t" data-reveal style="--i:1">{{ module.titel }}</h2>
+        <p class="remira-lead" data-reveal style="--i:2">{{ module.lead }}</p>
+      </div>
+      {% if module.alle.text %}<a class="remira-tlink remira-pk__all" href="{{ module.alle.link.url.href }}" data-reveal style="--i:3"><span>{{ module.alle.text }}</span><svg class="remira-ic" aria-hidden="true"><use href="#ri-arrow-right"></use></svg></a>{% endif %}
+    </div>
+    <ul class="remira-pk__grid">
+      {% for c in module.karten %}
+      <li class="remira-pk__card" data-reveal style="--i:{{ loop.index0 }}">
+        {% if c.szene != 'keine' %}
+        <div class="remira-pk__stage" aria-hidden="true">
+          <div class="remira-pk__scene remira-pk__scene--{{ c.szene }}">
+            {% if c.szene == 'kasse' %}
+            <div class="pk-slot"></div>
+            <div class="pk-paper-clip"><div class="pk-paper">
+              <div class="pk-line pk-a1"><span>Sneaker</span><b>89,90</b></div>
+              <div class="pk-line pk-a2"><span>Socken</span><b>9,90</b></div>
+              <div class="pk-sum pk-a3"><span>Summe</span><b>99,80 €</b></div>
+            </div></div>
+            <span class="pk-pill pk-pill--ok pk-a4"><i><svg class="remira-ic"><use href="#ri-check-bold"></use></svg></i>Bezahlt</span>
+            {% elif c.szene == 'wws' %}
+            <div class="pk-panel">
+              <div class="pk-panel-t">Bestand je Filiale</div>
+              <div class="pk-bar"><span>Filiale 1</span><i><s class="pk-b1" style="--v:.82"></s></i><b>24</b></div>
+              <div class="pk-bar"><span>Filiale 2</span><i><s class="pk-b2" style="--v:.46"></s></i><b>13</b></div>
+              <div class="pk-bar"><span>Filiale 3</span><i><s class="pk-b3" style="--v:.66"></s></i><b>19</b></div>
+              <div class="pk-bar"><span>Filiale 4</span><i><s class="pk-b4" style="--v:.32"></s></i><b>9</b></div>
+            </div>
+            {% elif c.szene == 'oms' %}
+            <svg class="pk-wires" viewBox="0 0 300 180" preserveAspectRatio="none">
+              <defs><clipPath id="{{ uid }}-clip{{ loop.index }}"><rect class="pk-wipe" x="0" y="0" width="300" height="180"></rect></clipPath></defs>
+              <path d="M112 90 C 160 90, 160 34, 196 34" class="pk-wire"></path>
+              <path d="M112 90 C 160 90, 160 146, 196 146" class="pk-wire"></path>
+              <path d="M112 90 L 196 90" class="pk-wire"></path>
+              <path d="M112 90 L 196 90" class="pk-wire pk-wire--on" clip-path="url(#{{ uid }}-clip{{ loop.index }})"></path>
+            </svg>
+            <div class="pk-order"><span class="pk-ic"><svg class="remira-ic"><use href="#ri-shopping-cart"></use></svg></span><span>Bestellung</span><small>Sneaker, Gr. 42</small></div>
+            <div class="pk-nodes">
+              <div class="pk-node"><svg class="remira-ic"><use href="#ri-warehouse"></use></svg>Lager</div>
+              <div class="pk-node pk-node--on pk-a2"><svg class="remira-ic"><use href="#ri-storefront"></use></svg>Filiale 2</div>
+              <div class="pk-node"><svg class="remira-ic"><use href="#ri-storefront"></use></svg>Filiale 4</div>
+            </div>
+            {% elif c.szene == 'app' %}
+            <div class="pk-phone">
+              <div class="pk-screen">
+                <div class="pk-search"><svg class="remira-ic"><use href="#ri-magnifying-glass"></use></svg>Sneaker, Größe M?</div>
+                <div class="pk-result pk-a2">
+                  <div class="pk-res-row"><span><i class="pk-dot"></i>Filiale 3</span><b>2 Stück</b></div>
+                  <div class="pk-res-row pk-res-row--dim"><span><i class="pk-dot pk-dot--red"></i>Filiale 1</span><b>0</b></div>
+                </div>
+              </div>
+              <span class="pk-thumb pk-a1"></span>
+            </div>
+            {% elif c.szene == 'payment' %}
+            <div class="pk-terminal">
+              <div class="pk-term-screen"><span class="pk-amount">49,90 €</span><span class="pk-paid pk-a3"><i><svg class="remira-ic"><use href="#ri-check-bold"></use></svg></i>Bezahlt</span></div>
+              <svg class="remira-ic pk-nfc"><use href="#ri-contactless-payment"></use></svg>
+              <div class="pk-keys"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            </div>
+            <div class="pk-card pk-a1"><span class="pk-chip"></span><span class="pk-card-n">•••• 4021</span></div>
+            {% elif c.szene == 'hub' %}
+            <svg class="pk-wires" viewBox="0 0 300 180" preserveAspectRatio="none">
+              <path d="M150 92 C 120 70, 96 52, 70 44" class="pk-wire"></path>
+              <path d="M150 92 C 180 70, 204 52, 230 44" class="pk-wire"></path>
+              <path d="M150 92 L 150 146" class="pk-wire"></path>
+            </svg>
+            <div class="pk-user"><svg class="remira-ic"><use href="#ri-user"></use></svg></div>
+            <span class="pk-tag pk-tag--1 pk-a1"><svg class="remira-ic"><use href="#ri-star"></use></svg>Bonuspunkte</span>
+            <span class="pk-tag pk-tag--2 pk-a2"><svg class="remira-ic"><use href="#ri-megaphone"></use></svg>Kampagne</span>
+            <span class="pk-tag pk-tag--3 pk-a3"><svg class="remira-ic"><use href="#ri-receipt"></use></svg>Digitaler Bon</span>
+            {% endif %}
+          </div>
+          <span class="remira-pk__glare"></span>
+        </div>
+        {% endif %}
+        <div class="remira-pk__body">
+          <h3 class="remira-pk__title"><svg class="remira-ic" aria-hidden="true"><use href="#ri-{{ c.icon }}"></use></svg>{{ c.titel }}</h3>
+          <p class="remira-pk__text">{{ c.text }}</p>
+          <a class="remira-tlink remira-pk__link" href="{{ c.link.url.href }}"><span>{{ c.link_text }}</span><svg class="remira-ic" aria-hidden="true"><use href="#ri-arrow-right"></use></svg></a>
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
+    {% if module.hinweis %}<p class="remira-pk__note">{{ module.hinweis }}</p>{% endif %}
+  </div>
+</section>

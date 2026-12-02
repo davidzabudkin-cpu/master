@@ -1,0 +1,16 @@
+/* remira-rf  Referenz-Platzhalter: ruhige Karten, gestrichelter Rand zeigt „noch nicht freigegeben“. */
+.remira-rf__head { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap; margin-bottom: clamp(40px, 2rem + 2vw, 64px); }
+.remira-rf__head .remira-section-head { margin-bottom: 0; }
+.remira-rf__grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+.remira-rf__card { position: relative; display: grid; gap: 16px; align-content: start; min-height: 280px; padding: 28px; border-radius: var(--remira-radius);
+  border: 1px dashed rgba(255, 255, 255, .22); background: linear-gradient(180deg, rgba(255, 255, 255, .03), transparent); }
+.remira-rf__meta { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.remira-rf__chip { display: inline-flex; align-items: center; height: 28px; padding: 0 12px; border-radius: 14px; font-size: 1rem; font-weight: 700; background: rgba(65, 182, 230, .16); color: #fff; }
+.remira-rf__chip--supply { background: rgba(97, 189, 71, .16); }
+.remira-rf__branche { font-size: 1rem; color: var(--remira-muted); }
+.remira-rf__kpi { margin: 8px 0 0; font-size: 1.5rem; font-weight: 800; line-height: 1.2; color: #fff; }
+.remira-rf__title { margin: 0; font-size: 1.125rem; font-weight: 600; line-height: 1.4; color: #d9d9d9; }
+.remira-rf__link { margin-top: auto; }
+.remira-rf__link::after { content: ""; position: absolute; inset: 0; border-radius: var(--remira-radius); }
+.remira-rf__card:hover { border-color: rgba(255, 255, 255, .4); }
+@media (max-width: 899px) { .remira-rf__grid { grid-template-columns: minmax(0, 1fr); } .remira-rf__card { min-height: 0; } }

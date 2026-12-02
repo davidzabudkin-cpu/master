@@ -1,0 +1,182 @@
+[
+  {
+    "name": "ebene",
+    "label": "Überschrift-Ebene",
+    "type": "choice",
+    "default": "h1",
+    "help_text": "Je Seite genau eine H1. Bei einem zweiten Hero auf derselben Seite h2 wählen.",
+    "choices": [
+      [
+        "h1",
+        "H1 (Standard, einmal je Seite)"
+      ],
+      [
+        "h2",
+        "H2"
+      ]
+    ]
+  },
+  {
+    "name": "eyebrow",
+    "label": "Dachzeile",
+    "type": "text",
+    "default": "KI-gestützte Software aus der Cloud"
+  },
+  {
+    "name": "headline",
+    "label": "Überschrift (eine Zeile am Desktop)",
+    "type": "text",
+    "required": true,
+    "default": "Software für Supply Chain und Commerce."
+  },
+  {
+    "name": "lead",
+    "label": "Einleitung (ein Satz)",
+    "type": "text",
+    "default": "Für Handel, Großhandel und Produktion, als SaaS, On-Premise oder Hybrid."
+  },
+  {
+    "name": "cta",
+    "label": "Knopf",
+    "type": "group",
+    "children": [
+      {
+        "name": "text",
+        "label": "Beschriftung (einheitlich)",
+        "type": "text",
+        "default": "Demo anfragen"
+      },
+      {
+        "name": "link",
+        "label": "Ziel",
+        "type": "link",
+        "default": {
+          "url": {
+            "type": "EXTERNAL",
+            "href": "/de/demo"
+          },
+          "open_in_new_tab": false
+        }
+      }
+    ]
+  },
+  {
+    "name": "einstiege_label",
+    "label": "Beschriftung Einstiege",
+    "type": "text",
+    "default": "Ihr Einstieg:"
+  },
+  {
+    "name": "einstiege",
+    "label": "Einstiege",
+    "type": "group",
+    "occurrence": {
+      "min": 0,
+      "max": 3,
+      "default": 2
+    },
+    "children": [
+      {
+        "name": "titel",
+        "label": "Titel",
+        "type": "text",
+        "default": "Bereich"
+      },
+      {
+        "name": "text",
+        "label": "Zeile darunter (ohne Punkt)",
+        "type": "text",
+        "default": ""
+      },
+      {
+        "name": "farbe",
+        "label": "Punktfarbe (Ringfarbe)",
+        "type": "choice",
+        "default": "#41B6E6",
+        "choices": [
+          [
+            "#41B6E6",
+            "Blau"
+          ],
+          [
+            "#28ABBA",
+            "Petrol"
+          ],
+          [
+            "#61BD47",
+            "Grün"
+          ],
+          [
+            "#FCDA34",
+            "Gelb"
+          ],
+          [
+            "#FF9524",
+            "Orange"
+          ],
+          [
+            "#F53D47",
+            "Rot"
+          ]
+        ]
+      },
+      {
+        "name": "link",
+        "label": "Ziel",
+        "type": "link",
+        "default": {
+          "url": {
+            "type": "EXTERNAL",
+            "href": "#"
+          },
+          "open_in_new_tab": false
+        }
+      }
+    ],
+    "default": [
+      {
+        "titel": "Commerce",
+        "text": "Kasse, Warenwirtschaft, Filial-App",
+        "farbe": "#41B6E6",
+        "link": {
+          "url": {
+            "type": "EXTERNAL",
+            "href": "/de/commerce"
+          }
+        }
+      },
+      {
+        "titel": "Supply Chain",
+        "text": "Planung, Absatzprognose, Inventur",
+        "farbe": "#61BD47",
+        "link": {
+          "url": {
+            "type": "EXTERNAL",
+            "href": "/de/supply-chain"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "ring_bild",
+    "label": "Ring-Standbild (Original-Bildmarke)",
+    "type": "image",
+    "responsive": true,
+    "help_text": "Leer lassen: Bildmarke aus dem Theme (images/remira-bildmarke.svg, aus der Original-Logo-SVG abgeleitet). Nie nachzeichnen.",
+    "default": {
+      "src": "",
+      "alt": "REMIRA Bildmarke: Ring aus sechs Farben",
+      "width": 319,
+      "height": 292,
+      "loading": "eager"
+    }
+  },
+  {
+    "name": "ring_3d",
+    "label": "Ring in 3D am Desktop",
+    "type": "boolean",
+    "default": true,
+    "help_text": "Nur ab 768 px Breite, ohne reduzierte Bewegung, mit WebGL. Handy zeigt immer das Standbild, Three.js wird dort nicht geladen."
+  }
+]

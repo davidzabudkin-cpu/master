@@ -1,0 +1,111 @@
+[
+  {
+    "name": "eyebrow",
+    "label": "Dachzeile",
+    "type": "text",
+    "default": "REMIRA in Zahlen"
+  },
+  {
+    "name": "titel",
+    "label": "Überschrift (H2)",
+    "type": "text",
+    "default": "Software aus Dortmund, seit 1972."
+  },
+  {
+    "name": "zahlen",
+    "label": "Zahlen (nur mit Quelle)",
+    "type": "group",
+    "occurrence": {
+      "min": 1,
+      "max": 4,
+      "default": 4
+    },
+    "help_text": "Nur Zahlen von remira.com/de/fakten. Fehlt eine Quelle, Zahl nicht eintragen.",
+    "children": [
+      {
+        "name": "vorsatz",
+        "label": "Vorsatz (z. B. rund)",
+        "type": "text",
+        "default": ""
+      },
+      {
+        "name": "wert",
+        "label": "Wert",
+        "type": "number",
+        "default": 0,
+        "display": "text",
+        "min": 0
+      },
+      {
+        "name": "label",
+        "label": "Bezeichnung",
+        "type": "text",
+        "default": ""
+      },
+      {
+        "name": "farbe",
+        "label": "Punktfarbe (Ringfarbe)",
+        "type": "choice",
+        "default": "#41B6E6",
+        "choices": [
+          [
+            "#41B6E6",
+            "Blau"
+          ],
+          [
+            "#28ABBA",
+            "Petrol"
+          ],
+          [
+            "#61BD47",
+            "Grün"
+          ],
+          [
+            "#FCDA34",
+            "Gelb"
+          ],
+          [
+            "#FF9524",
+            "Orange"
+          ],
+          [
+            "#F53D47",
+            "Rot"
+          ]
+        ]
+      }
+    ],
+    "default": [
+      {
+        "vorsatz": "rund",
+        "wert": 1500,
+        "label": "Kunden",
+        "farbe": "#41B6E6"
+      },
+      {
+        "vorsatz": "rund",
+        "wert": 8000,
+        "label": "Verkaufsstellen mit REMIRA Kassen",
+        "farbe": "#28ABBA"
+      },
+      {
+        "vorsatz": "",
+        "wert": 12,
+        "label": "Standorte, davon vier in Deutschland",
+        "farbe": "#61BD47"
+      },
+      {
+        "vorsatz": "rund",
+        "wert": 400,
+        "label": "Beschäftigte",
+        "farbe": "#FF9524"
+      }
+    ]
+  },
+  {
+    "name": "quelle",
+    "label": "Quelle",
+    "type": "text",
+    "default": "Quelle: remira.com/de/fakten, Stand Oktober 2026. Gründung REMIRA Commerce 1972, REMIRA Supply Chain 1994."
+  }
+]
