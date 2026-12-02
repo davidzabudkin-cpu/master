@@ -55,3 +55,8 @@ Vorher lesen: `content-handwerk/references/wissen.md` §1 (Hook) und §5b (Prinz
 - Zahlen im Bild stimmen mit Skript und Quelle überein.
 
 ## Nach dem Upload
+
+## Storyboards immer visuell (David, 02.12.2026)
+- Ein Storyboard wird nie nur als Tabelle abgegeben: zu jedem Beat ein Bild aus dem echten Renderer (oder bei KI-Filmen ein Standbild), als Tafel mit Zeit und 1–2 Sätzen je Bild.
+- Bei Spots zwei Tafeln: Querformat 16:9 und Hochformat 9:16 (Social). Werkzeug: `remira/commerce-ads/spots/_vorlage-v2/tools/board.py`.
+- Die Tabelle (Beat-Sheet) bleibt als Bau-Grundlage dabei, die Tafel ist das, was David freigibt.

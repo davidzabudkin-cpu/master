@@ -23,6 +23,8 @@ Vorlage: `A-das-letzte-paar/` (siehe dessen `PROMPTS.md`). Konzept je Idee: `../
 - Bildereignisse unter einem Satz erst nach dessen Lesezeit planen (Storyboard v2, Spot A: Kollision lag zuerst 0,9 s zu früh)
 - Ablauf ab v2: `motion-ablauf` (Beat-Sheet → Schlüsselbilder → Freigabe → Bau 60 fps → Ton → Bericht), Storyboards in `../STORYBOARDS-v2.md`
 
+- Storyboards immer visuell: je Format (16:9 und 9:16) eine Bildtafel aus dem echten Renderer (`_vorlage-v2/tools/board.py`), nicht nur Tabellen (David 02.12.)
+
 ## Text
 - REMIRA immer groß. Stichpunkte ohne Punkt, vor Listen Doppelpunkt, keine Gedankenstriche als Satzverbindung, „selbstständig“
 - Nur Aussagen aus remira.com (`../recherche/01-remira-website.md`) bzw. dem Konzept; Zahlen nur mit Quelle. Alles DE + EN in `texte.js`, EN als „vor Freigabe prüfen“
