@@ -1,0 +1,15 @@
+[
+  { "name": "headline", "label": "Überschrift", "type": "text", "default": "Ein Laden. Ein Bestand. Ein System.", "required": true },
+  { "name": "text", "label": "Text", "type": "richtext", "default": "<p>Kurzer Einleitungstext, höchstens zwei Sätze.</p>" },
+  { "name": "layout", "label": "Layout", "type": "choice", "default": "links",
+    "choices": [["links", "Text links, Ring rechts"], ["mitte", "Zentriert"]] },
+  { "name": "ring_bild", "label": "Ring (Standbild, Original-Datei)", "type": "image", "responsive": true,
+    "default": { "src": "", "alt": "REMIRA Ring", "width": 560, "height": 560, "loading": "eager" } },
+  { "name": "cta", "label": "Knopf", "type": "group", "children": [
+      { "name": "text", "label": "Beschriftung", "type": "text", "default": "Demo anfragen" },
+      { "name": "link", "label": "Ziel", "type": "link", "default": { "url": { "type": "EXTERNAL", "href": "" } } }
+  ] },
+  { "name": "punkte", "label": "Stichpunkte", "type": "group", "occurrence": { "min": 0, "max": 4, "default": 3 }, "children": [
+      { "name": "text", "label": "Punkt (ohne Punkt am Ende)", "type": "text", "default": "Bestand in Echtzeit" }
+  ] }
+]

@@ -1,0 +1,11 @@
+/* ring-fallback.css  CSS-only Fallback für Handy, reduzierte Bewegung und fehlendes WebGL.
+   Der Ring bleibt das Original-Standbild (img); diese Regeln geben ihm nur einen einmaligen Einrast-Effekt. */
+.remira-ring { position: relative; aspect-ratio: 1 / 1; max-width: 560px; }
+.remira-ring img, .remira-ring canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.remira-ring canvas[hidden] { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .remira-ring img { animation: remira-ring-in .9s cubic-bezier(.16, 1, .3, 1) both; }
+}
+@keyframes remira-ring-in { from { opacity: 0; transform: rotate(-60deg) scale(.94); } to { opacity: 1; transform: none; } }
+/* Auf dem Desktop übernimmt das Canvas; das Standbild darunter verschwindet erst, wenn gerendert wird (kein Sprung). */
+.remira-ring.is-3d img { opacity: 0; transition: opacity .3s; }

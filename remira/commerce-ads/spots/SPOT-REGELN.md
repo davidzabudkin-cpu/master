@@ -18,6 +18,11 @@ Vorlage: `A-das-letzte-paar/` (siehe dessen `PROMPTS.md`). Konzept je Idee: `../
 - Alles in allen drei Formaten sauber: nichts überlappt, nichts ragt aus Karten/Buttons (Breiten aus gemessener Textbreite), 9:16 wichtige Inhalte zwischen y 230 und 1660 (Reels-Oberfläche)
 - Keine echten Personen, keine Namen, keine Kundenlogos. Personen nur als Icons/Silhouetten. Keine fremden Marken nachbilden (z. B. kein LinkedIn-Logo, kein echtes App-Design)
 
+## Endkarte und Planung (02.12.2026)
+- Endkarte mindestens 4,4 s: die Kampagnenzeile (6 Wörter) läuft bei +0,9 s ein und braucht 3,4 s Lesezeit. Beim Storyboard zuerst rechnen, nicht beim Bau merken
+- Bildereignisse unter einem Satz erst nach dessen Lesezeit planen (Storyboard v2, Spot A: Kollision lag zuerst 0,9 s zu früh)
+- Ablauf ab v2: `motion-ablauf` (Beat-Sheet → Schlüsselbilder → Freigabe → Bau 60 fps → Ton → Bericht), Storyboards in `../STORYBOARDS-v2.md`
+
 ## Text
 - REMIRA immer groß. Stichpunkte ohne Punkt, vor Listen Doppelpunkt, keine Gedankenstriche als Satzverbindung, „selbstständig“
 - Nur Aussagen aus remira.com (`../recherche/01-remira-website.md`) bzw. dem Konzept; Zahlen nur mit Quelle. Alles DE + EN in `texte.js`, EN als „vor Freigabe prüfen“
