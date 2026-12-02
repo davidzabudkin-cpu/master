@@ -63,6 +63,7 @@
 | Reels/Shorts, Thumbnails | `yt-shorts`, `yt-thumbnail`, `storyboard` |
 | Stil festlegen | `stil-studio` |
 | Unklar | `werkstatt` (Weiche) |
+| Motion-Spot / Ad / Web-Motion (ab 02.12.) | **`remira/AUFTRAG-motion.md`** lesen → `motion-ablauf` (Einstieg) → `b2b-ad-hooks-schnitt`, `motion-grundlagen-code`, `saas-produkt-motion`, `sounddesign-code`, `web-motion-3d-leicht`, `hubspot-modul-clean-pro`, `teuer-check` |
 | Ende jeder Aufgabe / jede Korrektur | `skill-schmiede` |
 
 ## 8. REMIRA-Projekte (Stand 23.11.2026) – alles in `remira/`

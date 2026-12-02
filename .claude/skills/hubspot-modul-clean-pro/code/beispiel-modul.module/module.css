@@ -1,0 +1,21 @@
+@font-face { font-family: "Source Sans 3"; font-weight: 400 800; font-display: swap;
+  src: url("../../fonts/SourceSans3-VF.woff2") format("woff2"); }
+
+.remira-hero { display: grid; gap: 32px; padding: 48px 16px; background: #000; color: #fff;
+  font-family: "Source Sans 3", system-ui, sans-serif; }
+.remira-hero__title { font-size: clamp(2rem, 6vw, 4.5rem); line-height: 1.05; font-weight: 800; margin: 0 0 16px; }
+.remira-hero__lead { font-size: 1.125rem; max-width: 56ch; margin: 0 0 24px; }
+.remira-hero__points { list-style: none; padding: 0; margin: 0 0 32px; display: grid; gap: 8px; }
+.remira-hero__cta { display: inline-flex; align-items: center; min-height: 48px; padding: 0 28px; border-radius: 999px;
+  background: #41B6E6; color: #000; font-weight: 700; text-decoration: none; }
+.remira-hero__cta:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+@media (min-width: 900px) { .remira-hero--links { grid-template-columns: 1.1fr .9fr; align-items: center; padding: 96px 48px; } }
+
+/* Einblenden: Endzustand ohne JS und bei reduzierter Bewegung sichtbar */
+@media (prefers-reduced-motion: no-preference) {
+  .js [data-reveal] { opacity: 0; transform: translateY(24px);
+    transition: opacity .6s cubic-bezier(.16,1,.3,1), transform .6s cubic-bezier(.16,1,.3,1);
+    transition-delay: calc(var(--i, 0) * 70ms); }
+  .js [data-reveal].is-in { opacity: 1; transform: none; }
+}
+/* Ring-Fallback siehe skills/web-motion-3d-leicht/code/ring-fallback.css (hier einfügen) */
