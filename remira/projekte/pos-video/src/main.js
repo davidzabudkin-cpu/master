@@ -326,8 +326,9 @@ const scenes = {
       text(S.q3, 0, -390, 56, t, T.q3, 99, { w: 800, acc: ORANGE });
       text(S.head3, 0, -305, 36, t, T.head3, 99, { w: 600, col: SOFT, acc: ORANGE, lh: 48 });
       // Gruppe: erst mittig (A), dann rechts (B), damit links die Liste Platz hat
-      const pm = inOutCubic(prog(t, ...T.pmove)), po = lerpPt(PR.A.o, PR.B.o, pm), ps = lerp(PR.A.s, PR.B.s, pm), gA = dimAt(t, T.prH[0]);
-      g.save(); g.translate(...po); g.scale(ps, ps); g.translate(-PR.ctr[0], -PR.ctr[1]); g.globalAlpha *= gA;
+      const pm = inOutCubic(prog(t, ...T.pmove)), po = lerpPt(PR.A.o, PR.B.o, pm), ps = lerp(PR.A.s, PR.B.s, pm), gA = 1 - .4 * prog(t, T.prH[0] - .2, T.prH[0] + .2), aA = 1 - prog(t, ...T.swap), aB = prog(t, T.gB, T.gB + .5);   // v5: Grafik A bleibt als Illustration sichtbar, wechselt dann zu Grafik B
+      g.save(); g.translate(...po); g.scale(ps, ps); g.translate(-PR.ctr[0], -PR.ctr[1]);
+      g.save(); g.globalAlpha *= aA * gA;   // nur Grafik A wird beim Erscheinen der Liste leicht abgedunkelt
       const wa = [prog(t, T.win, T.win + .5), prog(t, T.win + .2, T.win + .7)], [sw, ow] = PR.win, hw = PR.ww / 2, hh = PR.wh / 2;
       // Verbindung (Abgleich nur nachts): gestrichelt, grau
       dotted([[sw[0] + hw + 10, sw[1]], [PR.ring[0] - PR.ringR - 10, PR.ring[1]]], 0, prog(t, T.still - .3, T.still + .2), .3, SOFT);
@@ -350,28 +351,42 @@ const scenes = {
       const sp = decayIn(t, T.sale, .6); if (sp > 0) drawIconAt(ICON.receipt, sw[0] + hw - 40, sw[1] - hh + 38, 34, GREEN, sp);
       const ou = prog(t, T.order, T.order + .5); if (ou > 0) { drawIconAt(ICON['shopping-cart'], ow[0] + hw - 44, ow[1] - hh + 38 - (1 - outCubic(ou)) * 60, 34, ORANGE, clamp(ou * 2)); }
       g.restore();
-      // v4: Liste links = 2 Hauptprobleme (rote Kreise mit Kreuz) mit eingerückten Folgen (Pfeil = „daraus folgt“), nacheinander
-      let ly = PR.listY;
+      // v5: Grafik B „falsche Nachversorgung“: System zeigt noch Bestand → keine Nachbestellung; Regal ist leer → Sortimentslücke
+      if (aB > 0) {
+        const gB2 = prog(t, T.gB + .9, T.gB + 1.3);
+        panel({ x: sw[0], y: sw[1], w: PR.ww, h: PR.wh }, 'laptop', S.sys, aB);
+        panel({ x: ow[0], y: ow[1], w: PR.ww, h: PR.wh }, 'storefront', S.shelf, prog(t, T.gB + .2, T.gB + .7), gB2 > 0 ? `rgba(245,61,71,${(.16 + .84 * gB2).toFixed(3)})` : undefined);
+        num(sw[0], sw[1] + 10, '4', aB); num(ow[0], ow[1] + 10, '0', prog(t, T.gB + .2, T.gB + .7));
+        const schip = (x, y, ...a) => { g.save(); g.translate(x, y); g.scale(1.1, 1.1); chip(0, 0, ...a); g.restore(); };   // längere Labels: etwas kleiner, damit sie im Kästchen bleiben
+        schip(sw[0], sw[1] + 130, S.noReorder, ORANGE, prog(t, T.gB + .6, T.gB + .9), 'center', BOLD.x);
+        schip(ow[0], ow[1] + 130, S.gap, RED, gB2, 'center', BOLD.x);
+      }
+      g.restore();
+      // v5: Liste links, ein Problem nach dem anderen (größer, weniger Text auf einmal): Hauptpunkt mit rotem Kreuz, Folgen mit Pfeil („daraus folgt“)
       S.probs.forEach((p, gi) => {
-        const t0 = T.prH[gi], hl = p.h.split('\n').length, cy = ly + capMid(40, 700), u = outBack(prog(t, t0, t0 + .4), 1.8);
-        if (u > 0) {
-          g.save(); g.translate(-762, cy); g.scale(u, u); g.fillStyle = RED; g.beginPath(); g.arc(0, 0, 24, 0, 7); g.fill(); g.restore();
-          const c = prog(t, t0 + .12, t0 + .45);
-          if (c > 0) { g.save(); g.translate(-762, cy); g.beginPath(); g.rect(-17, -17, 34 * c, 34); g.clip(); g.translate(-14, -14); g.scale(28 / 256, 28 / 256); g.fillStyle = '#fff'; g.fill(BOLD.x); g.restore(); }
-          text(p.h, -718, ly, 40, t, t0 + .08, 99, { w: 700, align: 'left', lh: 46 });
-        }
-        ly += hl * 46 + 12;
+        const t0 = T.prH[gi]; if (t < t0) return;
+        const ga = gi === 0 ? 1 - prog(t, ...T.swap) : 1; if (ga <= 0) return;
+        const HP = 44, HL = 52, IP = 34, IL = 40, hl = p.h.split('\n').length, nls = p.items.map(it => it.split('\n').length);
+        const hgt = hl * HL + 16 + nls.reduce((a, n) => a + n * IL + 14, 0);
+        let ly = Math.round(PR.B.o[1] - hgt / 2 + HL / 2);
+        g.save(); g.globalAlpha *= ga;
+        const cy = ly + capMid(HP, 700), u = outBack(prog(t, t0, t0 + .4), 1.8);
+        g.save(); g.translate(-762, cy); g.scale(u, u); g.fillStyle = RED; g.beginPath(); g.arc(0, 0, 26, 0, 7); g.fill(); g.restore();
+        const c = prog(t, t0 + .12, t0 + .45);
+        if (c > 0) { g.save(); g.translate(-762, cy); g.beginPath(); g.rect(-18, -18, 36 * c, 36); g.clip(); g.translate(-15, -15); g.scale(30 / 256, 30 / 256); g.fillStyle = '#fff'; g.fill(BOLD.x); g.restore(); }
+        text(p.h, -712, ly, HP, t, t0 + .08, 99, { w: 700, align: 'left', lh: HL });
+        ly += hl * HL + 16;
         p.items.forEach((it, ii) => {
-          const ti = T.prI[gi][ii], nl = it.split('\n').length, ua = prog(t, ti, ti + .35);
-          if (ua > 0) { g.save(); g.globalAlpha *= ua; g.translate(-706, ly + capMid(30, 600)); g.scale(22 / 256, 22 / 256); g.translate(-128, -128); g.fillStyle = ORANGE; g.fill(BOLD['arrow-elbow-down-right']); g.restore(); }
-          text(it, -680, ly, 30, t, ti + .05, 99, { w: 600, col: SOFT, align: 'left', lh: 36 });
-          ly += nl * 36 + 10;
+          const ti = T.prI[gi][ii], ua = prog(t, ti, ti + .35);
+          if (ua > 0) { g.save(); g.globalAlpha *= ua; g.translate(-700, ly + capMid(IP, 600)); g.scale(26 / 256, 26 / 256); g.translate(-128, -128); g.fillStyle = ORANGE; g.fill(BOLD['arrow-elbow-down-right']); g.restore(); }
+          text(it, -668, ly, IP, t, ti + .05, 99, { w: 600, col: SOFT, align: 'left', lh: IL });
+          ly += nls[ii] * IL + 14;
         });
-        ly += 24;
+        g.restore();
       });
     },
     post(t) {
-      const R = L('problem', t), a = prog(t, T.still - .3, T.still + .3) * (1 - prog(t, T.recolor[0], T.recolor[0] + .4)) * dimAt(t, T.prH[0]);
+      const R = L('problem', t), a = prog(t, T.still - .3, T.still + .3) * (1 - prog(t, T.recolor[0], T.recolor[0] + .4)) * (1 - .4 * prog(t, T.prH[0] - .2, T.prH[0] + .2));
       if (a > 0) drawIconAt(ICON.moon, R.x, R.y, R.r * .78, SOFT, a);
     }
   },

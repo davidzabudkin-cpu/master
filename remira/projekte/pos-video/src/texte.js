@@ -12,6 +12,7 @@ export const S = pick({
     parts: ['Kasse', 'Zahlung', 'Bestände', 'Kundendaten'],                                                       // P FAQ
     q3: 'Was ist das Problem ohne *Live-Daten* an der Kasse?',                                                     // abgeleitet aus P
     head3: 'Werden Verkäufe erst über Nacht abgeglichen, stimmen Bestände\nin Filiale und Online-Shop *nicht überein.*',
+    sys: 'System', shelf: 'Regal', noReorder: 'keine Nachbestellung', gap: 'Sortimentslücke',   // v5: Grafik zu „falsche Nachversorgung“
     store: 'Filiale', shop: 'Online-Shop', stock: 'Bestand', sold: 'verkauft', available: 'verfügbar', soldout: 'ausverkauft', order: 'Bestellung', double: 'Doppelverkauf',
     // v4 (Marketing 08.12.): zwei Hauptprobleme mit Folgen („daraus folgt“)
     probs: [
@@ -41,6 +42,7 @@ export const S = pick({
     parts: ['Checkout', 'Payment', 'Stock', 'Customer data'],
     q3: 'What is the problem without *live data* at the checkout?',
     head3: 'If sales are only synchronized overnight, stock in stores\nand the online shop *no longer match.*',
+    sys: 'System', shelf: 'Shelf', noReorder: 'no reorder', gap: 'Assortment gap',
     store: 'Store', shop: 'Online shop', stock: 'Stock', sold: 'sold', available: 'available', soldout: 'sold out', order: 'Order', double: 'Double sale',
     probs: [
       { h: 'Double sales', items: ['High correction effort\n(refunds or re-routing)', 'Higher personnel costs', 'Dissatisfied customers', 'Lower marketplace ranking\nor even exclusion'] },

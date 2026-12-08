@@ -40,3 +40,6 @@ Statt der drei Schlagworte zwei Hauptprobleme mit Folgen (Pfeil = „daraus folg
 - **Falsche Nachversorgung durch falsche Bestände:** Sortimentslücken · Umsatzpotential verschenkt · Unzufriedene Kunden
 EN (Übersetzung, bitte freigeben): Double sales: High correction effort (refunds or re-routing) · Higher personnel costs · Dissatisfied customers · Lower marketplace ranking or even exclusion — Wrong replenishment due to wrong stock: Assortment gaps · Lost sales potential · Dissatisfied customers
 Quelle: Vorgabe Marketing (Wortlaut übernommen, „Umsatzpotential“ wie geliefert; Duden empfiehlt „Umsatzpotenzial“, beides zulässig).
+
+## v5 (08.12.2026): Problem-Szene in zwei Schritten
+Weniger Text auf einmal (Wunsch David): erst „Doppelverkäufe“ mit Folgen + Grafik Filiale/Online-Shop, dann Wechsel zu „Falsche Nachversorgung durch falsche Bestände“ mit Folgen + neuer Grafik: System „4“ (Chip „keine Nachbestellung“) vs. Regal „0“ (Chip „Sortimentslücke“). EN: System · Shelf · no reorder · Assortment gap (Übersetzung, bitte freigeben). Wortlaut der Listen unverändert (Vorgabe Marketing).
