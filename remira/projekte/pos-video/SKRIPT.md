@@ -33,3 +33,10 @@ EN in v1 an einigen Stellen gekürzt, damit die Lesezeit reicht (Stand oben).
 - „Kassieren direkt auf der Fläche:“ (mit Doppelpunkt)
 - Vorteile: Besseren Kundenservice · Wirtschaftlichere Unternehmensführung · Flexiblere Prozesse · Entlastung der Mitarbeitenden (EN: Better customer service · More efficient management · More flexible processes · Relief for employees)
 - **Fachliche Freigabe nötig:** Produkt/Commerce muss bestätigen, dass alle beschriebenen Funktionen so von REMIRA POS geleistet werden (Hinweis Marketing).
+
+## v4 (Marketing-Feedback, 08.12.2026): Problem-Szene neu argumentiert
+Statt der drei Schlagworte zwei Hauptprobleme mit Folgen (Pfeil = „daraus folgt“):
+- **Doppelverkäufe:** Hoher Korrekturaufwand (Rückerstattung oder Re-Routing) · Höhere Personalkosten · Unzufriedene Kunden · Im Marktplatzgeschäft schlechteres Ranking oder sogar Ausschluss
+- **Falsche Nachversorgung durch falsche Bestände:** Sortimentslücken · Umsatzpotential verschenkt · Unzufriedene Kunden
+EN (Übersetzung, bitte freigeben): Double sales: High correction effort (refunds or re-routing) · Higher personnel costs · Dissatisfied customers · Lower marketplace ranking or even exclusion — Wrong replenishment due to wrong stock: Assortment gaps · Lost sales potential · Dissatisfied customers
+Quelle: Vorgabe Marketing (Wortlaut übernommen, „Umsatzpotential“ wie geliefert; Duden empfiehlt „Umsatzpotenzial“, beides zulässig).

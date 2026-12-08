@@ -265,7 +265,8 @@ for k, td in enumerate(Q['dock']): place(sfx, td, tick(.7, 2200), db(-18)); plac
 place(sfx, Q['win'], whoosh(.5, 400, 2400, .5, .6, (0, 0)), db(-20))
 place(sfx, Q['sale'], beep(88, .8), db(-16)); place(sfx, Q['order'], paper(.8), db(-18), pan=.5)
 place(sfx, Q['double'], chord([50, 51], 1.2, .6), db(-20))
-for k, tk in enumerate(Q['kw']): place(sfx, tk, thump(.6), db(-16)); place(sfx, tk + .01, tap([57, 56, 53][k], .8), db(-17), rev=.4)
+for k, tk in enumerate(Q['kw']): place(sfx, tk, thump(.6), db(-16)); place(sfx, tk + .01, tap([57, 53][k], .8), db(-17), rev=.4)   # v4: 2 Hauptprobleme
+for k, ti in enumerate(Q['kwI']): place(sfx, ti, tick(.5, 1600 + 60 * k), db(-24), pan=-.4)   # Folgen: leise Ticks
 # Wendepunkt
 h0, h1 = Q['hero']; place(sfx, h0 - .9, riser(1.4, 1.0), db(-17), rev=.3); place(sfx, h0, whoosh(h1 - h0 + .2, 150, 3200, 1.2, .45, (-.9, .9)), db(-9), rev=.3)
 place(sfx, Q['recolor'][0], shimmer(2.8), db(-13), rev=.7)

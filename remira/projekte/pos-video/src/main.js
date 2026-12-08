@@ -326,7 +326,7 @@ const scenes = {
       text(S.q3, 0, -390, 56, t, T.q3, 99, { w: 800, acc: ORANGE });
       text(S.head3, 0, -305, 36, t, T.head3, 99, { w: 600, col: SOFT, acc: ORANGE, lh: 48 });
       // Gruppe: erst mittig (A), dann rechts (B), damit links die Liste Platz hat
-      const pm = inOutCubic(prog(t, ...T.pmove)), po = lerpPt(PR.A.o, PR.B.o, pm), ps = lerp(PR.A.s, PR.B.s, pm), gA = dimAt(t, T.kw(0));
+      const pm = inOutCubic(prog(t, ...T.pmove)), po = lerpPt(PR.A.o, PR.B.o, pm), ps = lerp(PR.A.s, PR.B.s, pm), gA = dimAt(t, T.prH[0]);
       g.save(); g.translate(...po); g.scale(ps, ps); g.translate(-PR.ctr[0], -PR.ctr[1]); g.globalAlpha *= gA;
       const wa = [prog(t, T.win, T.win + .5), prog(t, T.win + .2, T.win + .7)], [sw, ow] = PR.win, hw = PR.ww / 2, hh = PR.wh / 2;
       // Verbindung (Abgleich nur nachts): gestrichelt, grau
@@ -350,18 +350,28 @@ const scenes = {
       const sp = decayIn(t, T.sale, .6); if (sp > 0) drawIconAt(ICON.receipt, sw[0] + hw - 40, sw[1] - hh + 38, 34, GREEN, sp);
       const ou = prog(t, T.order, T.order + .5); if (ou > 0) { drawIconAt(ICON['shopping-cart'], ow[0] + hw - 44, ow[1] - hh + 38 - (1 - outCubic(ou)) * 60, 34, ORANGE, clamp(ou * 2)); }
       g.restore();
-      // Liste links (wie Vorteile am Ende): rote Kreise mit Kreuz
-      S.kw3.forEach((s, k) => {
-        const y = PR.kwY[k], t0 = T.kw(k), u = outBack(prog(t, t0, t0 + .4), 1.8); if (u <= 0) return;
-        const cy = y + capMid(44, 700);
-        g.save(); g.translate(-762, cy); g.scale(u, u); g.fillStyle = RED; g.beginPath(); g.arc(0, 0, 26, 0, 7); g.fill(); g.restore();
-        const c = prog(t, t0 + .12, t0 + .45);
-        if (c > 0) { g.save(); g.translate(-762, cy); g.beginPath(); g.rect(-18, -18, 36 * c, 36); g.clip(); g.translate(-15, -15); g.scale(30 / 256, 30 / 256); g.fillStyle = '#fff'; g.fill(BOLD.x); g.restore(); }
-        text(s, -712, y, 44, t, t0 + .08, 99, { w: 700, align: 'left' });
+      // v4: Liste links = 2 Hauptprobleme (rote Kreise mit Kreuz) mit eingerückten Folgen (Pfeil = „daraus folgt“), nacheinander
+      let ly = PR.listY;
+      S.probs.forEach((p, gi) => {
+        const t0 = T.prH[gi], hl = p.h.split('\n').length, cy = ly + capMid(40, 700), u = outBack(prog(t, t0, t0 + .4), 1.8);
+        if (u > 0) {
+          g.save(); g.translate(-762, cy); g.scale(u, u); g.fillStyle = RED; g.beginPath(); g.arc(0, 0, 24, 0, 7); g.fill(); g.restore();
+          const c = prog(t, t0 + .12, t0 + .45);
+          if (c > 0) { g.save(); g.translate(-762, cy); g.beginPath(); g.rect(-17, -17, 34 * c, 34); g.clip(); g.translate(-14, -14); g.scale(28 / 256, 28 / 256); g.fillStyle = '#fff'; g.fill(BOLD.x); g.restore(); }
+          text(p.h, -718, ly, 40, t, t0 + .08, 99, { w: 700, align: 'left', lh: 46 });
+        }
+        ly += hl * 46 + 12;
+        p.items.forEach((it, ii) => {
+          const ti = T.prI[gi][ii], nl = it.split('\n').length, ua = prog(t, ti, ti + .35);
+          if (ua > 0) { g.save(); g.globalAlpha *= ua; g.translate(-706, ly + capMid(30, 600)); g.scale(22 / 256, 22 / 256); g.translate(-128, -128); g.fillStyle = ORANGE; g.fill(BOLD['arrow-elbow-down-right']); g.restore(); }
+          text(it, -680, ly, 30, t, ti + .05, 99, { w: 600, col: SOFT, align: 'left', lh: 36 });
+          ly += nl * 36 + 10;
+        });
+        ly += 24;
       });
     },
     post(t) {
-      const R = L('problem', t), a = prog(t, T.still - .3, T.still + .3) * (1 - prog(t, T.recolor[0], T.recolor[0] + .4)) * dimAt(t, T.kw(0));
+      const R = L('problem', t), a = prog(t, T.still - .3, T.still + .3) * (1 - prog(t, T.recolor[0], T.recolor[0] + .4)) * dimAt(t, T.prH[0]);
       if (a > 0) drawIconAt(ICON.moon, R.x, R.y, R.r * .78, SOFT, a);
     }
   },

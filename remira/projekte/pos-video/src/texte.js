@@ -13,7 +13,10 @@ export const S = pick({
     q3: 'Was ist das Problem ohne *Live-Daten* an der Kasse?',                                                     // abgeleitet aus P
     head3: 'Werden Verkäufe erst über Nacht abgeglichen, stimmen Bestände\nin Filiale und Online-Shop *nicht überein.*',
     store: 'Filiale', shop: 'Online-Shop', stock: 'Bestand', sold: 'verkauft', available: 'verfügbar', soldout: 'ausverkauft', order: 'Bestellung', double: 'Doppelverkauf',
-    kw3: ['Doppelverkäufe im Online-Shop', 'Warteschlangen an der Kasse', 'Einzelne Änderungen in jeder Filiale'], // abgeleitet aus P
+    // v4 (Marketing 08.12.): zwei Hauptprobleme mit Folgen („daraus folgt“)
+    probs: [
+      { h: 'Doppelverkäufe', items: ['Hoher Korrekturaufwand\n(Rückerstattung oder Re-Routing)', 'Höhere Personalkosten', 'Unzufriedene Kunden', 'Im Marktplatzgeschäft schlechteres\nRanking oder sogar Ausschluss'] },
+      { h: 'Falsche Nachversorgung\ndurch falsche Bestände', items: ['Sortimentslücken', 'Umsatzpotential verschenkt', 'Unzufriedene Kunden'] }],
     head4: 'So funktioniert *REMIRA POS*', hub: 'POS', central: 'Zentrale', newPrice: 'Neuer Preis', realtime: '● Echtzeit', live: '● live',
     cap1: 'Neue Artikel und Preise sind in *Echtzeit* an der Kasse verfügbar.',                                             // P
     cap2: 'Verkäufe und Bestände laufen *live* ins System.',                                                      // P
@@ -39,7 +42,9 @@ export const S = pick({
     q3: 'What is the problem without *live data* at the checkout?',
     head3: 'If sales are only synchronized overnight, stock in stores\nand the online shop *no longer match.*',
     store: 'Store', shop: 'Online shop', stock: 'Stock', sold: 'sold', available: 'available', soldout: 'sold out', order: 'Order', double: 'Double sale',
-    kw3: ['Double sales online', 'Queues at the checkout', 'Single changes in every store'],
+    probs: [
+      { h: 'Double sales', items: ['High correction effort\n(refunds or re-routing)', 'Higher personnel costs', 'Dissatisfied customers', 'Lower marketplace ranking\nor even exclusion'] },
+      { h: 'Wrong replenishment\ndue to wrong stock', items: ['Assortment gaps', 'Lost sales potential', 'Dissatisfied customers'] }],
     head4: 'How *REMIRA POS* works', hub: 'POS', central: 'Head office', newPrice: 'New price', realtime: '● Real time', live: '● live',
     cap1: 'New items and prices reach the checkout in *real time.*',
     cap2: 'Sales and stock flow into the system *live.*',

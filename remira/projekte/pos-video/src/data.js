@@ -1,6 +1,6 @@
 import { S } from './texte.js';
 // Maße, Farben (REMIRA-Branding) und Szenen-Positionen in der Welt – POS-Video v1 (25.11.2026).
-export const W = 1920, H = 1080, FPS = 30, DURATION = 93.7;
+export const W = 1920, H = 1080, FPS = 30, DURATION = 101.7;
 export const RINGC = ['#41B6E6', '#28ABBA', '#61BD47', '#FCDA34', '#FF9524', '#F53D47'];
 export const BLUE = '#41B6E6', GREEN = '#61BD47', RED = '#F53D47', ORANGE = '#FF9524', GREY = '#A8A8A8', SOFT = '#C9D3DE';
 // Welt als Spirale im Uhrzeigersinn (anders als OMS und WWS): rechts → runter → links → runter → rechts → rechts → runter
@@ -22,7 +22,7 @@ export const PL = { ring: [0, -150], ringR: 70, y: 160, x: [-630, -210, 210, 630
 export const SY = { iy: [-150, -30, 90, 210], ring: [470, 50], ringR: 110, pos: [[220, -150], [720, -150], [720, 250], [220, 250]], r: 70, icon: ['cash-register', 'credit-card', 'package', 'user-circle'] };
 // Szene 4 Problem: zwei Fenster (Filiale, Online-Shop), dazwischen der graue Ring (Abgleich nur nachts); Gruppe erst mittig (A), dann rechts (B)
 // v2 (Marketing): Kästchen höher und schmaler, damit die Grafik rechts neben der Liste in voller Größe bleibt (B-Skalierung 1 statt .52)
-export const PR = { win: [[-250, 130], [250, 130]], ww: 340, wh: 420, ring: [0, 130], ringR: 62, ctr: [0, 130], A: { o: [0, 160], s: 1 }, B: { o: [480, 70], s: 1 }, kwY: [-50, 70, 190] };
+export const PR = { win: [[-250, 130], [250, 130]], ww: 340, wh: 420, ring: [0, 130], ringR: 62, ctr: [0, 130], A: { o: [0, 160], s: 1 }, B: { o: [500, 92], s: .9 }, kwY: [-50, 70, 190], listY: -190 };   // v4: längere Liste, Grafik etwas kleiner, gleiche vertikale Mitte (≈ y 92)
 { const m = (c, p) => [c.o[0] + c.s * (p[0] - PR.ctr[0]), c.o[1] + c.s * (p[1] - PR.ctr[1])]; PR.ringA = m(PR.A, PR.ring); PR.ringB = m(PR.B, PR.ring); PR.rA = PR.ringR * PR.A.s; PR.rB = PR.ringR * PR.B.s; }
 // Szene 5 So funktioniert's: Zentrale links, Ring (POS) Mitte, rechts Filiale (oben) und Online-Shop (unten)
 export const HW = { central: [-690, 170], hub: [-230, 170], hubR: 104, store: { x: 360, y: 50, w: 620, h: 170 }, shop: { x: 360, y: 290, w: 620, h: 170 }, stepY: -352, capY: -272 };

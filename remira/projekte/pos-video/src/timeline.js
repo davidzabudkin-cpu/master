@@ -10,7 +10,8 @@ const seq = (f, n) => Array.from({ length: n }, (_, k) => f(k));
 // Kamerafahrten zwischen den Szenen [Start, Ende]; Index 3 = Wendepunkt (Heldin, lange Fahrt)
 // v2 (Marketing-Feedback): zu lange Pausen gekürzt (nach den Orten −1,2 s, nach dem POS-System −1,2 s, Tap2Pay −1,7 s)
 // v3 (30.11., Marketing): Szene „POS-System verbindet“ schneller, −1,8 s
-export const WHIPS = [[4.7, 5.4], [13.4, 14.2], [22.2, 23.0], [40.4, 42.8], [63.7, 64.5], [78.3, 79.1], [87.0, 87.7]];
+// v4 (08.12., Marketing): Problem-Szene mit neuer Argumentation, +8,0 s
+export const WHIPS = [[4.7, 5.4], [13.4, 14.2], [22.2, 23.0], [48.4, 50.8], [71.7, 72.5], [86.3, 87.1], [95.0, 95.7]];
 
 export const T = {
   petal: k => .2 + k * .1, titleIn: .4, box: 1.3, scan: [1.7, 2.3], beep: 2.3, print: [2.5, 3.8],
@@ -20,16 +21,18 @@ export const T = {
   head2: 14.5, sys: k => 16.2 + k * 1.2, dock: .6,   // v3: schneller (Marketing-Feedback)
   // Szene 4: Frage → Problemtext → Fenster → Verkauf in der Filiale → Online noch „verfügbar“ → Bestellung → Doppelverkauf → Grafik rechts → Liste
   q3: 23.3, head3: 25.4, win: 28.4, sale: 29.4, still: 30.6, order: 31.6, double: 32.4, pmove: [33.2, 33.8], kw: k => 34.1 + k * .8,
-  hero: [39.8, 43.4], recolor: [41.4, 42.6], hubHit: 42.8,
+  // v4 (Marketing 08.12.): Problem-Liste = 2 Hauptpunkte mit Folgen („daraus folgt“), nacheinander
+  prH: [34.1, 39.6], prI: [[35.0, 36.1, 37.2, 38.3], [40.7, 41.7, 42.7]],
+  hero: [47.8, 51.4], recolor: [49.4, 50.6], hubHit: 50.8,
   // Szene 5: ① Preis aus der Zentrale ② Verkauf → Bestände live ③ Filiale ↔ Online-Shop
-  head4: 43.1, step: [44.2, 50.4, 56.4], central: 46.4, store: 46.7, price: [47.0, 48.4], rtChip: 48.6,
-  shop: 52.4, sale2: 52.8, syncDot: [53.1, 54.2], drop: [54.2, 54.8],
-  cap3sub: 58.4, cc: [59.8, 61.2], ris: [61.7, 62.9],
+  head4: 51.1, step: [52.2, 58.4, 64.4], central: 54.4, store: 54.7, price: [55.0, 56.4], rtChip: 56.6,
+  shop: 60.4, sale2: 60.8, syncDot: [61.1, 62.2], drop: [62.2, 62.8],
+  cap3sub: 66.4, cc: [67.8, 69.2], ris: [69.7, 70.9],
   // Szene 6 (v2, Marketing): Satz → Unterzeile → Schlange → Smartphone → Kunde 1 bezahlt → zweite Unterzeile (lesen) → erst dann Kunde 2
-  head5: 64.8, sub5a: 66.7, queue: k => 68.6 + k * .15, phone: 69.8, walk: k => [[70.7, 71.6], [74.4, 75.3]][k], tap: k => [71.8, 75.5][k], sub5b: 73.2,
+  head5: 72.8, sub5a: 74.7, queue: k => 76.6 + k * .15, phone: 77.8, walk: k => [[78.7, 79.6], [82.4, 83.3]][k], tap: k => [79.8, 83.5][k], sub5b: 81.2,
   // Szene 7: Satz → Häkchen einzeln, Bon druckt mit → wird digital
-  head6: 79.4, check: k => 80.6 + k * .9, toPhone: [84.9, 85.9],
-  ringEnd: 88.1, logo: 88.8, wipe: [88.5, 89.4], end: [89.3, 89.8, 90.5], spin: [64.8, 78.1]
+  head6: 87.4, check: k => 88.6 + k * .9, toPhone: [92.9, 93.9],
+  ringEnd: 96.1, logo: 96.8, wipe: [96.5, 97.4], end: [97.3, 97.8, 98.5], spin: [72.8, 86.1]
 };
 // Texte mit Einblende-/Weg-Zeit (für die Lesezeit-Prüfung). t1 = Moment, in dem der Text das Bild verlässt.
 export const TX = {
@@ -40,7 +43,7 @@ export const TX = {
   parts: [T.sys(0), WHIPS[2][0], S.parts.join(' ')],
   q3: [T.q3, WHIPS[3][0], plain(S.q3)],
   head3: [T.head3, WHIPS[3][0], plain(S.head3)],
-  kw3: [T.kw(0), WHIPS[3][0], S.kw3.join(' ')],
+  probs: [T.prH[0], WHIPS[3][0], S.probs.map(p => plain(p.h) + ' ' + p.items.map(plain).join(' ')).join(' ')],
   head4: [T.head4, WHIPS[4][0], plain(S.head4)],
   cap1: [T.step[0], T.step[1] - .2, plain(S.cap1)],
   cap2: [T.step[1], T.step[2] - .2, plain(S.cap2)],
@@ -116,7 +119,7 @@ export const cues = () => ({
   duration: DURATION, whips: WHIPS, musik: [WHIPS[0], WHIPS[2], WHIPS[3], WHIPS[4]],
   petals: seq(T.petal, 6), hubHit: T.hubHit, logo: T.logo, wipe: T.wipe, hero: T.hero, recolor: T.recolor,
   beep: T.beep, print: T.print, places: seq(k => T.place(k) + .45, 4), dock: seq(k => T.sys(k) + T.dock + .4, 4),
-  win: T.win, sale: T.sale, order: T.order, double: T.double, kw: seq(T.kw, 3),
+  win: T.win, sale: T.sale, order: T.order, double: T.double, kw: T.prH, kwI: T.prI.flat(),
   steps: T.step, central: T.central, price: T.price, rtChip: T.rtChip, sale2: T.sale2, sync: T.syncDot, drop: T.drop[0], cc: T.cc, ris: T.ris,
   queue: seq(T.queue, TP.n), phone: T.phone, taps: seq(T.tap, 2),
   check: seq(T.check, 4), toPhone: T.toPhone,

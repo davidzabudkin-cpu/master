@@ -21,6 +21,9 @@ export const PHOSPHOR_BOLD = {
  ],
  "arrow-u-up-left": [
   "M236,144a68.07,68.07,0,0,1-68,68H80a12,12,0,0,1,0-24h88a44,44,0,0,0,0-88H61l27.52,27.51a12,12,0,0,1-17,17l-48-48a12,12,0,0,1,0-17l48-48a12,12,0,1,1,17,17L61,76H168A68.08,68.08,0,0,1,236,144Z"
+ ],
+ "arrow-elbow-down-right": [
+  "M224.49,184.49l-48,48a12,12,0,0,1-17-17L187,188H72a12,12,0,0,1-12-12V32a12,12,0,0,1,24,0V164H187l-27.52-27.51a12,12,0,1,1,17-17l48,48A12,12,0,0,1,224.49,184.49Z"
  ]
 };
 export const phosphorPathBold = name => { const p = new Path2D(); for (const d of PHOSPHOR_BOLD[name]) p.addPath(new Path2D(d)); return p; };
