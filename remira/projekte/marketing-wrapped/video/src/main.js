@@ -15,10 +15,10 @@ canvas.width = Math.max(2, 2 * Math.round(W * scale / 2)); canvas.height = Math.
 const g = canvas.getContext('2d');
 
 // ---------- Assets ----------
-{ const f = new FontFace('Source Sans 3', `url(${AS}fonts/SourceSans3/SourceSans3-wght-latin.woff2)`, { weight: '200 900' }); await f.load(); document.fonts.add(f); await document.fonts.ready; }
+{ const f = new FontFace('Source Sans 3', `url(${globalThis.WRAPPED_FONT || AS + 'fonts/SourceSans3/SourceSans3-wght-latin.woff2'})`, { weight: '200 900' }); await f.load(); document.fonts.add(f); await document.fonts.ready; }
 const font = (px, w = 600) => `${w} ${px}px "Source Sans 3"`;
 // Logo: Original-Datei unverändert als Bild (nie nachzeichnen)
-const LOGO = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = AS + 'brand/remira-logo-claim-white.svg'; });
+const LOGO = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = globalThis.WRAPPED_LOGO || AS + 'brand/remira-logo-claim-white.svg'; });
 const LOGO_AR = 291.87 / 1260.92;
 const ICON = new Proxy({}, { get: (c, n) => c[n] || (c[n] = phosphorPath(n)) });
 const BOLD = new Proxy({}, { get: (c, n) => c[n] || (c[n] = phosphorPathBold(n)) });
@@ -28,6 +28,7 @@ const SC = []; { let t = T0; for (const [id, bars] of SCENES) { SC.push({ id, t0
 SC[0].t0 = 0; SC[SC.length - 1].t1 = DURATION;
 const LAST = SC[SC.length - 1];
 const END_MUSIC = LAST.t0 + LAST.bars * 4 * BEAT;   // letzte Eins nach dem Schlussbild
+window.__timing = { BEAT, DURATION };
 window.__scenes = SC.map(s => ({ id: s.id, t0: s.t0, t1: s.t1, bars: s.bars }));
 
 // ---------- Prüf-Boxen (Text/Grafik), für tools/check.mjs ----------
