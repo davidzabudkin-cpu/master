@@ -1,6 +1,7 @@
 # REMIRA Marketing Wrapped 2026 – Storyboard v1 (vorläufig)
 
-**09.12.2026, Stand: gebaut (Bild), Musik fehlt noch.** Gebaute Takte je Szene (src/data.js): Intro 3 · Leads 4 · Website 4 · Top-Seiten 3 · Kampagnen 5 · Quiz 3 · Webinare 3 · Podest 5 · Whitepaper 3 · LinkedIn 2 · Posts 4 · Typ 3 · Ende 3 = **45 Takte** + 1,8 s Ausklang (bei 120 BPM 91,8 s, bei 128 BPM 86 s). Mehr Takte als geplant, weil sonst die Lesezeit nicht reicht (Prüfung `tools/check.mjs`). Titel von Webinar 1 und 3 gekürzt (Freigabe David 09.12.).
+**09.12.2026, Stand: gebaut mit Musik.** Hauptsong gemessen: **120,01 BPM**, E-Dur, erste Eins 1,535 s. Aufbau: Takt 1–4 Intro (ohne Bass), 5–7 Bass setzt ein, 8 Break, 9 Drop, ab 17 Refrain, 41–44 ruhiger, 45–48 Outro (ohne Bass). Schnitt: Takte 2–14 + 16–47 → Leads beginnen auf dem Basseinsatz, Website auf dem Drop, „240+ Kampagnen“ auf der Eins des Refrains, die Endkarte im ruhigen Outro.
+ Gebaute Takte je Szene (src/data.js): Intro 3 · Leads 4 · Website 4 · Top-Seiten 3 · Kampagnen 5 · Quiz 3 · Webinare 3 · Podest 5 · Whitepaper 3 · LinkedIn 2 · Posts 4 · Typ 3 · Ende 3 = **45 Takte** + 1,8 s Ausklang (bei 120 BPM 91,8 s, bei 128 BPM 86 s). Mehr Takte als geplant, weil sonst die Lesezeit nicht reicht (Prüfung `tools/check.mjs`). Titel von Webinar 1 und 3 gekürzt (Freigabe David 09.12.).
 
 **Planung (Ursprung):** Die Vorlagen (`../REMIRA-Marketing-Wrapped-2026.html`, `../wrapped.src.html`, `../icons/`, `../musik/`) sind noch nicht im Repo. Deshalb ist das Raster unten in **Takten** geplant (4/4) mit einem Platzhalter-Tempo von 120 BPM (1 Takt = 2,0 s). Sobald der Song da ist: BPM, Downbeats und Energieverlauf messen, Takte auf echte Zeiten legen, Farben und Grafiken mit der HTML-Story abgleichen.
 

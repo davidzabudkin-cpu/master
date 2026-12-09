@@ -25,17 +25,26 @@ for per in np.linspace(lag0 * .98, lag0 * 1.02, 81):
         s = grid_score(per, ph)
         if best is None or s > best[0]: best = (s, per, ph)
 _, per, ph = best; bpm = 60 * fr / per
+# Phase an der Bassdrum ausrichten (30–120 Hz): die Gesamt-Onsets rasten sonst auf Hi-Hats zwischen den Schlägen ein (Hauptsong: 0,23 s daneben)
+kick = np.r_[0, np.maximum(0, np.diff(M[(f >= 30) & (f < 120)], axis=1)).sum(0)]
+ph = max(np.arange(0, per, .25), key=lambda p: kick[(p + per * np.arange(int((len(kick) - p) / per))).astype(int)].sum())
 beats = (ph + per * np.arange(int((len(env) - ph) / per))) / fr
 # Downbeat: welche der 4 Positionen hat die meiste Bass-Energie
-bi = (beats * fr).astype(int); bsum = [bass[bi[k::4]].sum() for k in range(4)]; d0 = int(np.argmax(bsum))
+bi = (beats * fr).astype(int); bsum = [bass[bi[k::4]].sum() for k in range(4)]
+# Downbeat (Marketing Wrapped 09.12.): Teile beginnen auf der Eins → Taktposition mit den größten Sprüngen der Bass-Energie
+# zwischen zwei Schlägen (Bass setzt ein, Drop nach Break). Die reine Bass-Summe je Position war beim Hauptsong falsch.
+bE = np.array([M[(f >= 40) & (f < 150)][:, int(b0 * fr):int((b0 + 60 / bpm) * fr)].mean() for b0 in beats])
+jump = np.maximum(0, np.diff(bE)) ** 2; jump = np.r_[0, jump]   # quadriert: große Einsätze zählen, Groove-Schwankung kaum
+jsum = [jump[k::4].sum() for k in range(4)]
+d0 = int(np.argmax(jsum)) if len(sys.argv) < 4 else int(sys.argv[3])   # 3. Argument: Position von Hand festlegen
 downs = beats[d0::4]
 rms = []
 for a, b in zip(downs, list(downs[1:]) + [dur]):
     seg = x[int(a * SR):int(b * SR)]; rms.append(round(float(20 * np.log10(np.sqrt((seg ** 2).mean()) + 1e-9)), 1))
 res = {'song': src, 'duration': round(dur, 3), 'bpm': round(float(bpm), 3), 'beat': round(float(60 / bpm), 5),
        'first_beat': round(float(beats[0]), 4), 'downbeat_index': d0, 'downbeats': [round(float(v), 4) for v in downs], 'bar_rms_db': rms,
-       'downbeat_bass_share': [round(float(v / sum(bsum)), 3) for v in bsum]}
+       'downbeat_bass_share': [round(float(v / sum(bsum)), 3) for v in bsum], 'downbeat_jump_share': [round(float(v / sum(jsum)), 3) for v in jsum]}
 json.dump(res, open(out, 'w'), indent=1)
 print(f"{src}: {dur:.1f} s, {bpm:.2f} BPM, Takt {240 / bpm:.3f} s, erste Eins {downs[0]:.3f} s, {len(downs)} Takte")
-print('Bass-Anteil je Taktposition:', res['downbeat_bass_share'])
+print('Bass-Anteil je Taktposition:', res['downbeat_bass_share'], '· Bass-Sprünge je Position:', res['downbeat_jump_share'], '→ Eins = Position', d0)
 print('Energie je Takt (dB):'); [print(f'  T{i + 1:3d} {downs[i]:7.2f} s {v:6.1f} ' + '#' * max(0, int((v + 40) * 1.5))) for i, v in enumerate(rms)]

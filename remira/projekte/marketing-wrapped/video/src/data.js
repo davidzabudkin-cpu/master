@@ -2,8 +2,8 @@
 // Alle Zeiten hängen am Beat-Raster: BPM und T0 (erste Eins im geschnittenen Song) kommen aus tools/beats.py → plan/beats.json.
 // Szenenlängen in Takten (4/4). Nach der Song-Messung hier anpassen, alles andere rechnet sich mit.
 export const FPS = 30;
-export const BPM = 120;          // Platzhalter bis zur Messung des Hauptsongs
-export const T0 = 0.0;           // Sekunde der ersten Eins
+export const BPM = 120.01;       // gemessen: Hauptsong the_mountain „Upbeat Pop“ (tools/beats.py → plan/beats.json)
+export const T0 = 0.0;           // Video-t 0 = Eins von Takt 2 des Songs (Schnitt: tools/cut.py "2-14,16-47")
 export const BEAT = 60 / BPM, BAR = 4 * BEAT;
 
 // Reihenfolge und Länge der Szenen (Takte)
