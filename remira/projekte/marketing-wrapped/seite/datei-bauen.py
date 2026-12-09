@@ -14,6 +14,8 @@ html = html.replace('src="assets/brand/remira-logo-claim-white.svg"', f'src="{lo
 for f in ['9x16', '16x9']:
     html = html.replace(f'poster="videos/poster-{f}.jpg"', f'poster="data:image/jpeg;base64,{b64(f"videos/poster-{f}.jpg")}"')
     html = html.replace(f'src="videos/REMIRA-Marketing-Wrapped-2026-{f}.mp4"', f'data-v="v{f}"')
+# „In neuem Tab öffnen“ gibt es in der Einzeldatei nicht (keine separaten Videodateien)
+html = re.sub(r'\s*<a class="open"[^>]*>.*?</a>', '', html)
 # Story-Code: statt Modul-Dateien das gebündelte Skript; Videos als Base64-Block → Blob-URL (spulen funktioniert)
 boot = html[html.index('<script type="module">'):html.index('</script>', html.index('<script type="module">')) + 9]
 # Einstellungen müssen VOR dem Story-Code gesetzt sein (Module laufen in Reihenfolge) → eigenes Skript davor
