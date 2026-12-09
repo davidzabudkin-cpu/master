@@ -7,16 +7,18 @@ import { phosphorPathBold } from './phosphor-icons-bold.js';
 import { prog, clamp, lerp, outCubic, inOutCubic, outBack, outExpo, rng } from './lib/ease.js';
 
 const qs = new URLSearchParams(location.search);
-const scale = Number(qs.get('scale')) || 1;
+// Einbettung (Story-Seite): globalThis.WRAPPED_SCALE / WRAPPED_ASSETS überschreiben Auflösung und Asset-Pfad
+const scale = globalThis.WRAPPED_SCALE || Number(qs.get('scale')) || 1;
+const AS = globalThis.WRAPPED_ASSETS || '../assets/';
 const canvas = document.getElementById('c');
 canvas.width = Math.max(2, 2 * Math.round(W * scale / 2)); canvas.height = Math.max(2, 2 * Math.round(H * scale / 2));
 const g = canvas.getContext('2d');
 
 // ---------- Assets ----------
-{ const f = new FontFace('Source Sans 3', 'url(../assets/fonts/SourceSans3/SourceSans3-wght-latin.woff2)', { weight: '200 900' }); await f.load(); document.fonts.add(f); await document.fonts.ready; }
+{ const f = new FontFace('Source Sans 3', `url(${AS}fonts/SourceSans3/SourceSans3-wght-latin.woff2)`, { weight: '200 900' }); await f.load(); document.fonts.add(f); await document.fonts.ready; }
 const font = (px, w = 600) => `${w} ${px}px "Source Sans 3"`;
 // Logo: Original-Datei unverändert als Bild (nie nachzeichnen)
-const LOGO = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = '../assets/brand/remira-logo-claim-white.svg'; });
+const LOGO = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = AS + 'brand/remira-logo-claim-white.svg'; });
 const LOGO_AR = 291.87 / 1260.92;
 const ICON = new Proxy({}, { get: (c, n) => c[n] || (c[n] = phosphorPath(n)) });
 const BOLD = new Proxy({}, { get: (c, n) => c[n] || (c[n] = phosphorPathBold(n)) });

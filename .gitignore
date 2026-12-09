@@ -8,3 +8,8 @@ cache/
 motion-kit/out/*
 node_modules/
 projekte/*
+
+# Teilen-Seite Marketing Wrapped: erzeugte Dateien (seite/bauen.sh)
+remira/projekte/marketing-wrapped/seite/engine/
+remira/projekte/marketing-wrapped/seite/assets/
+remira/projekte/marketing-wrapped/seite/videos/*.mp4
