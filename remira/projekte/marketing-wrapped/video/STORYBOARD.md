@@ -69,3 +69,17 @@ Szene 1 auf 2,5 Takte, Szene 4 und 9 auf 2,5 Takte, Szene 13 auf 2,5 Takte (= �
 - Lesezeit: per Skript prüfen; Ausnahmen (lange Titel) oben zur Freigabe ✓
 - Machbarkeit: alles per Code; Icons aus `../icons/` (Phosphor light 2.1.1); Logo nur aus `remira/brand/remira-logo-claim-white.svg` (bzw. Logo-Pack) ✓
 - Datenschutz: keine Personennamen, Jubiläums-Post ohne Initialen ✓
+
+## Runde 2 (10.12., David + Marketing) – v2
+- 16 Folien, 50 Takte = 101,8 s (vorher 13 Folien, 91,8 s). Jede Folie kürzer, Animation folgt direkt auf Animation; länger nur, weil 4 Folien dazukamen.
+- Schnitt Musik: `"4-14,16-40,34-47"` (Video startet bei Song-Takt 4, Bass setzt mit dem Konfetti auf Intro-Schlag 4 ein; Takte 34–40 einmal wiederholt).
+- Intro: Heldin fliegt quer durch und nimmt den Titel mit, Konfetti-Kanonen in Ringfarben, „2026 war ein gutes Jahr.“, Held steigt hinter dem Text auf.
+- Leads: oben „45 neue Kunden“, unten „> 490 neue Leads“ (getauscht).
+- Website: nach den Conversions erscheint remira.com im Fenster, Mauszeiger klickt „Zu unseren Lösungen“.
+- Top 3: Seiten = drei Folien (Platz 3 → 1) mit Screenshot der Seite (Handy-Ansicht in 9:16, Desktop in 16:9).
+- Kampagnen: Google Ads 40 und Bing 40 getrennt, Bing-Chip weg. „240+“ bleibt (Summe der Kanäle jetzt 280; offen).
+- Mailings: eigene Folie, Brieftaube (Phosphor bird + envelope, gefüllt) bringt den Brief.
+- Quiz: Marke „QUIZ“, Antworten A/B/C, Countdown 3-2-1, Auflösung. In der Story wartet die Folie, bis man antippt.
+- Whitepaper mit Cover-Bildern von remira.com/de/ressourcen; LinkedIn-Posts als Beitragskarten (Absender REMIRA, Icon-Fläche, Daumen + Zahl).
+- Bilder in `assets/web/`: Screenshots remira.com (10.12., nur Kopfbereich, keine Referenten-Fotos), Whitepaper-Mockups, Heroes (KI-Nachzeichnungen aus brand/heroes-hq), Bildmarke aus brand/logo-pack.
+- Offen: Platz 2 heißt jetzt „KI-Absatzprognose (Produktseite)“ (Link von David) – mit dem zuständigen Kollegen bestätigen.

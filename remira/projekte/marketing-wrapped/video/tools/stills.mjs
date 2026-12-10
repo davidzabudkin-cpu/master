@@ -6,7 +6,7 @@ const [out, fmt, ...ts] = process.argv.slice(2); await mkdir(out, { recursive: t
 const b = await chromium.launch(); const p = await b.newPage(); const errs = [];
 p.on('pageerror', e => errs.push(e.message)); p.on('console', m => m.type() === 'error' && errs.push(m.text()));
 const { readFile } = await import('node:fs/promises');
-await p.route('http://projekt.local/**', async r => { const f = path.resolve('.' + decodeURIComponent(new URL(r.request().url()).pathname)); const ty = { '.html': 'text/html', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.png': 'image/png' }[path.extname(f)] || 'application/octet-stream'; try { r.fulfill({ status: 200, contentType: ty, body: await readFile(f) }); } catch { r.fulfill({ status: 404, body: '' }); } });
+await p.route('http://projekt.local/**', async r => { const f = path.resolve('.' + decodeURIComponent(new URL(r.request().url()).pathname)); const ty = { '.html': 'text/html', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.png': 'image/png', '.jpg': 'image/jpeg' }[path.extname(f)] || 'application/octet-stream'; try { r.fulfill({ status: 200, contentType: ty, body: await readFile(f) }); } catch { r.fulfill({ status: 404, body: '' }); } });
 await p.goto('http://projekt.local/src/index.html?variant=' + fmt);
 await p.waitForFunction(() => window.__ready || false, null, { timeout: 30000 }).catch(() => { console.error(errs); process.exit(1); });
 let times = ts.map(Number);

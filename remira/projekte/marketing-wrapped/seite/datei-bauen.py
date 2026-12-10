@@ -8,6 +8,8 @@ js = subprocess.run(eb.split() + ['engine/main.js', '--bundle', '--format=esm', 
 b64 = lambda f: base64.b64encode(open(f, 'rb').read()).decode()
 font = 'data:font/woff2;base64,' + b64('assets/fonts/SourceSans3/SourceSans3-wght-latin.woff2')
 logo = 'data:image/svg+xml;base64,' + b64('assets/brand/remira-logo-claim-white.svg')
+# Bilder (Screenshots, Whitepaper-Cover, Heroes, Bildmarke) als data-URIs → globalThis.WRAPPED_IMGS
+imgs = '{' + ','.join(f"'{n}':'data:image/{'png' if n.endswith('.png') else 'jpeg'};base64,{b64('assets/web/' + n)}'" for n in sorted(os.listdir('assets/web'))) + '}'
 html = open('index.html', encoding='utf-8').read()
 html = html.replace('url(assets/fonts/SourceSans3/SourceSans3-wght-latin.woff2)', f'url({font})')
 html = html.replace('src="assets/brand/remira-logo-claim-white.svg"', f'src="{logo}"')
@@ -20,7 +22,7 @@ html = re.sub(r'\s*<a class="open"[^>]*>.*?</a>', '', html)
 boot = html[html.index('<script type="module">'):html.index('</script>', html.index('<script type="module">')) + 9]
 # Einstellungen müssen VOR dem Story-Code gesetzt sein (Module laufen in Reihenfolge) → eigenes Skript davor
 i0, i1 = boot.index('  const phone'), boot.index("globalThis.WRAPPED_ASSETS = 'assets/';") + len("globalThis.WRAPPED_ASSETS = 'assets/';")
-pre = '<script>\n{\n' + boot[i0:i1].replace("globalThis.WRAPPED_ASSETS = 'assets/';", f"globalThis.WRAPPED_FONT = '{font}'; globalThis.WRAPPED_LOGO = '{logo}';") + '\n}\n</script>'
+pre = '<script>\n{\n' + boot[i0:i1].replace("globalThis.WRAPPED_ASSETS = 'assets/';", f"globalThis.WRAPPED_FONT = '{font}'; globalThis.WRAPPED_LOGO = '{logo}'; globalThis.WRAPPED_IMGS = {imgs};") + '\n}\n</script>'
 boot2 = boot[:i0] + boot[i1:]
 boot2 = boot2.replace("const D = await import('./engine/data.js');\n  await import('./engine/main.js');", "const D = await window.__engine;")
 assert boot2.count('__engine') == 1

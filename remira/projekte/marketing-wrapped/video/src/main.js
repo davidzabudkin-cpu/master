@@ -4,6 +4,7 @@ import { FPS, BEAT, T0, SCENES, DURATION, OUTRO, P, W, H, SAFE, PAL, INK, RINGC,
 import { X } from './texte.js';
 import { phosphorPath } from './phosphor-icons.js';
 import { phosphorPathBold } from './phosphor-icons-bold.js';
+import { phosphorPathFill } from './phosphor-icons-fill.js';
 import { prog, clamp, lerp, outCubic, inOutCubic, outBack, outExpo, rng } from './lib/ease.js';
 
 const qs = new URLSearchParams(location.search);
@@ -22,6 +23,11 @@ const LOGO = await new Promise((ok, no) => { const i = new Image(); i.onload = (
 const LOGO_AR = 291.87 / 1260.92;
 const ICON = new Proxy({}, { get: (c, n) => c[n] || (c[n] = phosphorPath(n)) });
 const BOLD = new Proxy({}, { get: (c, n) => c[n] || (c[n] = phosphorPathBold(n)) });
+const FILL = new Proxy({}, { get: (c, n) => c[n] || (c[n] = phosphorPathFill(n)) });
+// Bilder: Screenshots/Cover von remira.com, Heroes aus brand/heroes-hq, Bildmarke aus brand/logo-pack (globalThis.WRAPPED_IMGS = data-URIs in der Team-Datei)
+const IMG = {};
+await Promise.all(['d-home.jpg', 'm-home.jpg', 'd-web.jpg', 'm-web.jpg', 'd-prog.jpg', 'm-prog.jpg', 'd-omni.jpg', 'm-omni.jpg', 'wp-sop.jpg', 'wp-ki.jpg', 'wp-commerce.jpg', 'held.png', 'heldin.png', 'mark.png']
+  .map(n => new Promise((ok, no) => { const i = new Image(); i.onload = () => { IMG[n] = i; ok(); }; i.onerror = () => no(new Error('Bild fehlt: ' + n)); i.src = (globalThis.WRAPPED_IMGS && globalThis.WRAPPED_IMGS[n]) || AS + 'web/' + n; })));
 
 // ---------- Zeitraster ----------
 const SC = []; { let t = T0; for (const [id, bars] of SCENES) { SC.push({ id, t0: t, t1: t + bars * 4 * BEAT, bars, col: COLOR[id] }); t += bars * 4 * BEAT; } }
@@ -29,6 +35,7 @@ SC[0].t0 = 0; SC[SC.length - 1].t1 = DURATION;
 const LAST = SC[SC.length - 1];
 const END_MUSIC = LAST.t0 + LAST.bars * 4 * BEAT;   // letzte Eins nach dem Schlussbild
 window.__timing = { BEAT, DURATION };
+window.__quizAt = () => ({ i: SC.findIndex(s => s.id === 'quiz'), wait: QUIZ.wait, reveal: QUIZ.reveal });
 window.__scenes = SC.map(s => ({ id: s.id, t0: s.t0, t1: s.t1, bars: s.bars }));
 
 // ---------- Prüf-Boxen (Text/Grafik), für tools/check.mjs ----------
@@ -118,32 +125,64 @@ function bg(col, t) {
 // ---------- Szenen ----------
 const S = {};
 
+// Konfetti in den Ringfarben: zwei Kanonen unten links/rechts, Schlag `at`. Rein aus t berechnet (kein Zustand).
+const CONF = (() => { const r = rng(11), a = []; for (let i = 0; i < 170; i++) { const side = i % 2 ? 1 : -1;
+  a.push({ side, vx: (.25 + r() * .55) * -side, vy: -(1.0 + r() * .75), spin: (r() - .5) * 14, ph: r() * 6.3, c: RINGC[i % 6], w: 14 + r() * 14, h: 8 + r() * 6, d: r() * .12, sway: r() * 2 + 1 }); } return a; })();
+function confetti(at) {
+  const t = tNow - bt(at); if (t <= 0 || t > 5) return;
+  const sp = Math.max(W, H) * 1.05, grav = H * .55;
+  g.save();
+  for (const p of CONF) {
+    const tt = t - p.d; if (tt <= 0) continue;
+    const k = 2.2, dr = (1 - Math.exp(-k * tt)) / k;          // Luftwiderstand
+    const x = (p.side < 0 ? -20 : W + 20) + p.vx * sp * dr + Math.sin(tt * p.sway * 2 + p.ph) * 30 * clamp(tt - .6);
+    const y = H + 20 + p.vy * sp * dr + .5 * grav * Math.max(0, tt - .35) ** 2 * .9;
+    if (y > H + 60) continue;
+    g.save(); g.globalAlpha *= clamp(4 - tt * .8); g.translate(x, y); g.rotate(p.ph + p.spin * tt); g.scale(Math.cos(tt * p.sway * 4 + p.ph), 1);
+    g.fillStyle = p.c; g.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); g.restore();
+  }
+  g.restore();
+}
+// Held/Heldin fliegt durchs Bild (Original-Datei aus brand/heroes-hq, nur skaliert), mit kurzem Bewegungsschleier
+function flyer(img, x0, y0, x1, y1, a, b, wpx, rot = 0) {
+  const u = prog(tNow, bt(a), bt(b)); if (u <= 0 || u >= 1) return;
+  const e = inOutCubic(u), h = wpx * img.height / img.width;
+  for (let k = 3; k >= 0; k--) {
+    const ek = Math.max(0, e - k * .025), x = lerp(x0, x1, ek), y = lerp(y0, y1, ek) - Math.sin(ek * Math.PI) * 60;
+    g.save(); g.globalAlpha *= k ? .14 : 1; g.translate(x, y); g.rotate(rot); g.drawImage(img, -wpx / 2, -h / 2, wpx, h); g.restore();
+  }
+}
 S.intro = () => {
   const lw = P ? 520 : 430, lh = lw * LOGO_AR, ly = P ? 470 : 150;
+  confetti(4);
+  // Held steigt hinter dem Text nach oben (rechts)
+  if (P) flyer(IMG['held.png'], W * .82, H + 500, W * .7, -600, 6, 8, 420, .12); else flyer(IMG['held.png'], W * .86, H + 450, W * .8, -500, 6, 8, 340, .12);
   withA(prog(tNow, .15, .9), () => { g.drawImage(LOGO, Math.round(W / 2 - lw / 2), ly, lw, lh); reg(W / 2 - lw / 2, ly, W / 2 + lw / 2, ly + lh, 'logo'); });
-  const out1 = 1 - prog(tNow, bt(5), bt(5) + .3);
+  const out1 = 1 - prog(tNow, bt(4.6), bt(4.6) + .3);
   withA(out1, () => {
-    if (P) { txt(X.titleA, W / 2, 860, { px: 150, w: 900, align: 'center', at: 0 }); txt(X.titleB, W / 2, 1020, { px: 150, w: 900, align: 'center', at: .5 }); txt(X.sub, W / 2, 1210, { px: 64, w: 300, align: 'center', at: 1 }); }
-    else { txt(X.titleA, W / 2, 440, { px: 150, w: 900, align: 'center', at: 0 }); txt(X.titleB, W / 2, 610, { px: 150, w: 900, align: 'center', at: .5 }); txt(X.sub, W / 2, 790, { px: 60, w: 300, align: 'center', at: 1 }); }
+    if (P) { txt(X.titleA, W / 2, 860, { px: 150, w: 900, align: 'center', at: 0 }); txt(X.titleB, W / 2, 1020, { px: 150, w: 900, align: 'center', at: .5 }); txt(X.sub, W / 2, 1210, { px: 64, w: 300, align: 'center', at: .25 }); }
+    else { txt(X.titleA, W / 2, 440, { px: 150, w: 900, align: 'center', at: 0 }); txt(X.titleB, W / 2, 610, { px: 150, w: 900, align: 'center', at: .5 }); txt(X.sub, W / 2, 790, { px: 60, w: 300, align: 'center', at: .25 }); }
   });
-  if (P) { const r = txt(X.year1, W / 2, 900, { px: 112, w: 900, align: 'center', at: 5.5, maxW: CW }); txt(X.year2, W / 2, r.bottom + 110, { px: 64, w: 300, align: 'center', at: 6.5 }); }
-  else { txt(X.year1, W / 2, 500, { px: 110, w: 900, align: 'center', at: 5.5 }); txt(X.year2, W / 2, 680, { px: 64, w: 300, align: 'center', at: 6.5 }); }
+  if (P) { const r = txt(X.year1, W / 2, 900, { px: 112, w: 900, align: 'center', at: 5, maxW: CW, pop: true }); txt(X.year2, W / 2, r.bottom + 110, { px: 64, w: 300, align: 'center', at: 7.5 }); }
+  else { txt(X.year1, W / 2, 500, { px: 110, w: 900, align: 'center', at: 5, pop: true }); txt(X.year2, W / 2, 680, { px: 64, w: 300, align: 'center', at: 7.5 }); }
+  // Heldin fliegt vor allem quer durchs Bild und nimmt den Titel mit
+  if (P) flyer(IMG['heldin.png'], -500, 1150, W + 520, 820, 3.5, 5.6, 760); else flyer(IMG['heldin.png'], -520, 640, W + 520, 420, 3.5, 5.6, 700);
 };
 
 S.leads = () => {
   const N = 490, cols = P ? 23 : 25, pitch = P ? 36 : 30, r = P ? 10.5 : 9, gw = cols * pitch, rows = Math.ceil(N / cols);
   const gx = P ? (W - gw) / 2 : W - MX - gw, gy = P ? 700 : (H - rows * pitch) / 2;
   if (P) {
-    countTxt('>', 490, '', W / 2, 330, { px: F.num, w: 900, align: 'center' }, 0, 2); txt(X.leadsLab, W / 2, 520, { px: F.lab, w: 600, align: 'center', at: 0 });
-    txt(X.custNum + ' ' + X.custLab, W / 2, 1600, { px: 96, w: 900, align: 'center', at: 6 });
-    txt(X.leadsSent, W / 2, 1715, { px: F.sent, w: 600, align: 'center', at: 9, maxW: CW });
+    countTxt('', 45, '', W / 2, 330, { px: F.num, w: 900, align: 'center' }, 0, 1.5); txt(X.custLab, W / 2, 520, { px: F.lab, w: 600, align: 'center', at: 0 });
+    countTxt('> ', 490, ' ' + X.leadsLab, W / 2, 1600, { px: 96, w: 900, align: 'center' }, 1, 2.5);
+    txt(X.leadsSent, W / 2, 1715, { px: F.sent, w: 600, align: 'center', at: 4.5, maxW: CW });
   } else {
-    countTxt('>', 490, '', MX, 290, { px: F.num, w: 900 }, 0, 2); txt(X.leadsLab, MX, 440, { px: F.lab, w: 600, at: 0 });
-    txt(X.custNum + ' ' + X.custLab, MX, 620, { px: 96, w: 900, at: 6 });
-    txt(X.leadsSent, MX, 770, { px: F.sent, w: 600, at: 9, maxW: 760 });
+    countTxt('', 45, '', MX, 290, { px: F.num, w: 900 }, 0, 1.5); txt(X.custLab, MX, 440, { px: F.lab, w: 600, at: 0 });
+    countTxt('> ', 490, ' ' + X.leadsLab, MX, 620, { px: 96, w: 900 }, 1, 2.5);
+    txt(X.leadsSent, MX, 770, { px: F.sent, w: 600, at: 4.5, maxW: 760 });
   }
-  // Punkteraster: baut sich als Welle auf (Schlag 3 → 4,5); jeder elfte Punkt wird weiß (Schlag 7)
-  const tA = bt(3), tB = bt(4.5), tW = bt(7);
+  // Punkteraster (490 Leads) baut sich als Welle auf (Schlag 1 → 2,5); jeder elfte Punkt wird weiß (Schlag 3,5) = die 45 neuen Kunden
+  const tA = bt(1), tB = bt(2.5), tW = bt(3.5);
   if (tNow >= tA) {
     g.save();
     for (let i = 0; i < N; i++) {
@@ -159,97 +198,187 @@ S.leads = () => {
   }
 };
 
-function browser(x, y, w, h, at) {
+// Browserfenster. o.img: Screenshot (oben bündig, deckend), o.dark: dunkle Leiste (für helle Hintergründe)
+function browser(x, y, w, h, at, o = {}) {
+  const { url = X.url, dark = false, img = null, imgA = 1, zoom = 1 } = o;
   const u = outBack(prog(tNow, bt(at), bt(at) + .4), 1.4); if (u <= 0) return;
+  const bar = P ? 86 : 78, tc = dark ? '#fff' : ink();
   g.save(); g.translate(x + w / 2, y + h / 2); g.scale(u, u); g.translate(-x - w / 2, -y - h / 2); g.globalAlpha *= clamp(u * 2);
-  rr(x, y, w, h, 28); g.fillStyle = 'rgba(255,255,255,.12)'; g.fill(); g.lineWidth = 3; g.strokeStyle = 'rgba(255,255,255,.55)'; g.stroke();
-  const bar = P ? 86 : 78; g.beginPath(); g.moveTo(x, y + bar); g.lineTo(x + w, y + bar); g.lineWidth = 2; g.strokeStyle = 'rgba(255,255,255,.35)'; g.stroke();
-  for (let k = 0; k < 3; k++) { g.beginPath(); g.arc(x + 40 + k * 30, y + bar / 2, 9, 0, 7); g.fillStyle = 'rgba(255,255,255,.6)'; g.fill(); }
-  const pw = P ? 430 : 420, px0 = x + w / 2 - pw / 2 + 30; rr(px0, y + bar / 2 - 24, pw, 48, 24); g.fillStyle = 'rgba(255,255,255,.16)'; g.fill();
+  if (dark) { g.save(); g.shadowColor = 'rgba(0,0,0,.35)'; g.shadowBlur = 60; g.shadowOffsetY = 20; rr(x, y, w, h, 28); g.fillStyle = '#0c0c0c'; g.fill(); g.restore(); }
+  else { rr(x, y, w, h, 28); g.fillStyle = 'rgba(255,255,255,.12)'; g.fill(); }
+  if (img && imgA > 0) {
+    g.save(); g.beginPath(); g.roundRect(x, y + bar, w, h - bar, [0, 0, 28, 28]); g.clip(); g.globalAlpha *= imgA;
+    const s = w / img.width * zoom;
+    g.drawImage(img, x + (w - img.width * s) / 2, y + bar, img.width * s, img.height * s); g.restore();
+  }
+  rr(x, y, w, h, 28); g.lineWidth = 3; g.strokeStyle = dark ? 'rgba(255,255,255,.22)' : 'rgba(255,255,255,.55)'; g.stroke();
+  g.beginPath(); g.moveTo(x, y + bar); g.lineTo(x + w, y + bar); g.lineWidth = 2; g.strokeStyle = dark ? 'rgba(255,255,255,.18)' : 'rgba(255,255,255,.35)'; g.stroke();
+  for (let k = 0; k < 3; k++) { g.beginPath(); g.arc(x + 40 + k * 30, y + bar / 2, 9, 0, 7); g.fillStyle = dark ? 'rgba(255,255,255,.4)' : 'rgba(255,255,255,.6)'; g.fill(); }
+  g.font = font(32, 600); const tw = g.measureText(url).width;
+  const pw = Math.min(w - 170, tw + 110), px0 = x + 130 + (w - 160 - pw) / 2; rr(px0, y + bar / 2 - 24, pw, 48, 24); g.fillStyle = dark ? 'rgba(255,255,255,.12)' : 'rgba(255,255,255,.16)'; g.fill();
   g.restore();
-  if (u >= 1) { icon('globe', px0 + 34, y + bar / 2, 30, at); txt(X.url, px0 + 60, y + bar / 2, { px: 34, w: 600, at }); }
+  if (u >= 1) {
+    icon('globe', px0 + 34, y + bar / 2, 30, at, tc); txt(url, px0 + 60, y + bar / 2, { px: 32, w: 600, at, col: tc, maxW: 0 });
+    if (img) reg(x, y + bar, x + w, y + h, 'shot');
+  }
+  return { x, y: y + bar, w, h: h - bar };
+}
+// Mauszeiger (Phosphor cursor fill, bewegter Gegenstand = gefüllte Form). (x, y) = Spitze.
+function cursor(x, y, s = 1) {
+  const sz = (P ? 96 : 80) * s;
+  g.save(); g.translate(x, y); g.scale(sz / 256, sz / 256); g.translate(-40, -40);
+  g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = 24; g.shadowOffsetY = 8; g.fillStyle = '#fff'; g.fill(FILL.cursor); g.restore();
 }
 S.web = () => {
-  const bx = MX, by = P ? 330 : 170, bw = P ? CW : 900, bh = P ? 820 : 740, cx = bx + bw / 2, cy = by + bh / 2 + 40;
-  browser(bx, by, bw, bh, 0);
-  const o1 = 1 - prog(tNow, bt(8), bt(8) + .3);
+  const bx0 = MX, by0 = P ? 330 : 170, bw0 = P ? CW : 900, bh0 = P ? 820 : 740, cx = bx0 + bw0 / 2, cy = by0 + bh0 / 2 + 40;
+  // ab Schlag 13,5: Zahlen weg, die REMIRA-Website erscheint im Fenster, Maus klickt auf „Zu unseren Lösungen“
+  const sT = 14, grow = inOutCubic(prog(tNow, bt(sT), bt(sT) + .6));
+  // 9:16: Fenster wächst nach unten; 16:9: Fenster wächst zur Bildmitte (Website groß)
+  const bh = P ? lerp(bh0, 1290, grow) : lerp(bh0, 880, grow), bw = P ? bw0 : lerp(bw0, 1380, grow), bx = P ? bx0 : lerp(bx0, (W - 1380) / 2, grow), by = P ? by0 : lerp(by0, 100, grow);
+  const img = IMG[P ? 'm-home.jpg' : 'd-home.jpg'], bar = P ? 86 : 78;
+  const zoom = P ? 1 : (bh - bar) / (img.height * bw / img.width);   // 16:9: Bild füllt die Höhe (Seiten leicht beschnitten)
+  const shotA = outCubic(prog(tNow, bt(sT) + .3, bt(sT) + .8));
+  browser(bx, by, bw, bh, 0, { img, imgA: shotA, zoom });
+  const o1 = 1 - prog(tNow, bt(7.5), bt(7.5) + .3);
   withA(o1, () => {
-    countTxt('>', 230000, '', cx, cy - 60, { px: P ? 190 : 170, w: 900, align: 'center' }, .5, 2.5);
+    countTxt('> ', 230000, '', cx, cy - 60, { px: P ? 190 : 170, w: 900, align: 'center' }, .5, 2);
     txt(X.viewsLab, cx, cy + 90, { px: F.lab, w: 600, align: 'center', at: .5 });
-    if (P) txt(X.viewsSent, W / 2, 1330, { px: F.sent, w: 600, align: 'center', at: 2.5, maxW: CW });
-    else txt(X.viewsSent, 1170, cy - 20, { px: F.sent, w: 600, at: 2.5, maxW: 600 });
+    if (P) txt(X.viewsSent, W / 2, 1330, { px: F.sent, w: 600, align: 'center', at: 1.5, maxW: CW });
+    else txt(X.viewsSent, 1170, cy - 20, { px: F.sent, w: 600, at: 1.5, maxW: 600 });
   });
-  countTxt('>', 5600, '', cx, cy - 60, { px: P ? 190 : 170, w: 900, align: 'center' }, 8.5, 10);
-  txt(X.convLab, cx, cy + 90, { px: F.lab, w: 600, align: 'center', at: 8.5 });
-  if (P) txt(X.convSent, W / 2, 1330, { px: F.sent, w: 600, align: 'center', at: 10.5, maxW: CW });
-  else txt(X.convSent, 1170, cy - 20, { px: F.sent, w: 600, at: 10.5, maxW: 600 });
+  const o2 = 1 - prog(tNow, bt(sT), bt(sT) + .3);
+  withA(o2, () => {
+    countTxt('> ', 5600, '', cx, cy - 60, { px: P ? 190 : 170, w: 900, align: 'center' }, 8, 9);
+    txt(X.convLab, cx, cy + 90, { px: F.lab, w: 600, align: 'center', at: 8 });
+    if (P) txt(X.convSent, W / 2, 1330, { px: F.sent, w: 600, align: 'center', at: 9, maxW: CW });
+    else txt(X.convSent, 1170, cy - 20, { px: F.sent, w: 600, at: 9, maxW: 600 });
+  });
+  if (shotA >= 1) {
+    // Knopf „Zu unseren Lösungen“ im Screenshot (Quellpixel), umgerechnet ins Fenster
+    const s = bw / img.width * zoom, ox = bx + (bw - img.width * s) / 2, oy = by + bar;
+    const btn = P ? [30, 908, 542, 1004] : [84, 736, 352, 786];
+    const kx = ox + (btn[0] + btn[2]) / 2 * s, ky = oy + (btn[1] + btn[3]) / 2 * s;
+    const m = inOutCubic(prog(tNow, bt(15.2), bt(16.4))), click = bt(16.6);
+    const px = lerp(bx + bw * .92, kx + 30, m), py = lerp(by + bh * .95, ky + 12, m);
+    const press = tNow < click ? 1 : 1 - .15 * Math.sin(Math.PI * prog(tNow, click, click + .25));
+    // Klick: Ring um den Knopf + Welle
+    const c = prog(tNow, click, click + .5);
+    if (c > 0) {
+      g.save(); rr(ox + btn[0] * s - 6, oy + btn[1] * s - 6, (btn[2] - btn[0]) * s + 12, (btn[3] - btn[1]) * s + 12, ((btn[3] - btn[1]) * s + 12) / 2);
+      g.lineWidth = 5; g.strokeStyle = `rgba(255,255,255,${clamp(c * 3)})`; g.stroke();
+      g.globalAlpha = 1 - c; g.beginPath(); g.arc(px - 30, py - 12, 20 + 90 * outCubic(c), 0, 7); g.lineWidth = 4; g.strokeStyle = '#fff'; g.stroke(); g.restore();
+    }
+    if (tNow >= bt(15.2)) cursor(px, py, press);
+  }
 };
 
-// Rangliste (Top 3 Seiten / Whitepaper): große Platznummer + Text, Punkt für Punkt
-function ranking(head, sub, items, ats) {
-  let y;
-  if (P) { txt(head, MX, 330, { px: F.head + 8, w: 900, at: 0 }); if (sub) txt(sub, MX, 440, { px: F.sub, w: 300, at: 0 }); y = 700; }
-  else { txt(head, MX, 210, { px: F.head, w: 900, at: 0 }); if (sub) txt(sub, MX, 305, { px: F.sub, w: 300, at: 0 }); y = 480; }
-  const numPx = P ? 150 : 120, tx = MX + (P ? 140 : 130), maxW = P ? W - MX - tx : 1300, slot = P ? 300 : 170;
-  items.forEach((s, i) => {
-    const yy = y + i * slot;
-    txt(String(i + 1), MX, yy, { px: numPx, w: 900, at: ats[i] });
-    txt(s, tx, yy, { px: F.item + (P ? 4 : 4), w: 600, at: ats[i], maxW });
-  });
+// Top 3 Seiten: je Platz eine Folie mit Screenshot (Countdown 3 → 1)
+function page(n) {
+  const [name, url, dImg, mImg] = X.pages[n - 1], zoom = 1 + .05 * prog(tNow, bt(1), sc.t1);
+  if (P) {
+    txt(X.pagesHead, W / 2, 250, { px: 56, w: 300, align: 'center', at: 0 });
+    txt(X.place(n), W / 2, 380, { px: 120, w: 900, align: 'center', at: 0, pop: true });
+    const r = txt(name, W / 2, 530, { px: 68, w: 600, align: 'center', at: .5, maxW: CW });
+    const fy = Math.round(r.bottom + 80); browser(MX, fy, CW, H - SAFE.y - 10 - fy, 1, { url, dark: true, img: IMG[mImg], zoom });
+  } else {
+    txt(X.pagesHead, MX, 300, { px: 52, w: 300, at: 0 });
+    txt(X.place(n), MX, 430, { px: 110, w: 900, at: 0, pop: true });
+    txt(name, MX, 580, { px: 60, w: 600, at: .5, maxW: 560 });
+    const fw = 980, fh = 78 + Math.round(fw * 900 / 1440), fx = W - MX - fw;
+    browser(fx, Math.round((H - fh) / 2), fw, fh, 1, { url, dark: true, img: IMG[dImg], zoom });
+  }
 }
-S.pages = () => ranking(X.pagesHead, X.pagesSub, X.pages, [1.5, 3.5, 5.5]);
-S.paper = () => ranking(X.paperHead, '', X.papers, [1, 3, 5]);
+S.page3 = () => page(3); S.page2 = () => page(2); S.page1 = () => page(1);
 
 S.camp = () => {
-  if (P) { txt('240+', W / 2, 300, { px: 280, w: 900, align: 'center', at: 0, pop: true }); txt(X.campLab, W / 2, 500, { px: F.lab, w: 600, align: 'center', at: 0 }); txt(X.campSub, W / 2, 580, { px: 50, w: 300, align: 'center', at: 2 }); }
-  else { txt('240+', MX, 290, { px: 250, w: 900, at: 0, pop: true }); txt(X.campLab, MX, 470, { px: F.lab, w: 600, at: 0 }); txt(X.campSub, MX, 545, { px: 46, w: 300, at: 2 }); }
-  const x0 = P ? MX : 1010, x1 = P ? W - MX : W - MX, y0 = P ? 790 : 200, pitch = P ? 150 : 140;
+  if (P) { txt('240+', W / 2, 300, { px: 280, w: 900, align: 'center', at: 0, pop: true }); txt(X.campLab, W / 2, 500, { px: F.lab, w: 600, align: 'center', at: 0 }); }
+  else { txt('240+', MX, 360, { px: 250, w: 900, at: 0, pop: true }); txt(X.campLab, MX, 540, { px: F.lab, w: 600, at: 0 }); }
+  const x0 = P ? MX : 1010, x1 = P ? W - MX : W - MX, y0 = P ? 760 : 200, pitch = P ? 180 : 165;
   X.channels.forEach(([name, val, ic], i) => {
-    const at = 3 + .75 * i, y = y0 + i * pitch, hi = i === 0 ? 1 : dimTo(7.5, .45);
-    withA(hi, () => {
-      icon(ic, x0 + 22, y, 44, at); txt(name, x0 + 62, y, { px: 44, w: 600, at });
-      const by = y + 46, bh = 26, maxBw = x1 - x0 - 150;
-      if (val == null) { // Bing: ohne Zahl, Chip „auch dabei“
-        const u = prog(tNow, bt(at) + .1, bt(at) + .45); if (u > 0) { g.save(); g.font = font(36, 600); const cw = g.measureText(X.bingChip).width + 44; g.globalAlpha *= u; rr(x0, by - 6, cw, 46, 23); g.lineWidth = 2.5; g.strokeStyle = ink(); g.stroke(); g.restore(); txt(X.bingChip, x0 + 22, by + 17, { px: 36, w: 600, at: at + .1 }); }
-        return;
-      }
-      const bw = maxBw * val / 170 * outCubic(prog(tNow, bt(at) + .1, bt(at) + .7));
-      if (bw > 0) { g.save(); rr(x0, by, Math.max(bh, bw), bh, bh / 2); g.fillStyle = ink(); g.fill(); g.restore(); }
-      if (tNow >= bt(at) + .1) countTxt('', val, '', x0 + Math.max(bh, bw) + 22, by + bh / 2, { px: 44, w: 900 }, at + .1, at + .7);
-      if (tNow >= bt(at) + .7) reg(x0, by, x0 + maxBw * val / 170, by + bh, 'bar');
-    });
+    const at = 1.5 + .6 * i, y = y0 + i * pitch;
+    icon(ic, x0 + 22, y, 44, at); txt(name, x0 + 62, y, { px: 44, w: 600, at });
+    const by = y + 46, bh = 26, maxBw = x1 - x0 - 150;
+    const bw = maxBw * val / 170 * outCubic(prog(tNow, bt(at) + .1, bt(at) + .7));
+    if (bw > 0) { g.save(); rr(x0, by, Math.max(bh, bw), bh, bh / 2); g.fillStyle = ink(); g.fill(); g.restore(); }
+    if (tNow >= bt(at) + .1) countTxt('', val, '', x0 + Math.max(bh, bw) + 22, by + bh / 2, { px: 44, w: 900 }, at + .1, at + .7);
+    if (tNow >= bt(at) + .7) reg(x0, by, x0 + maxBw * val / 170, by + bh, 'bar');
   });
-  if (P) txt(X.mailSent, W / 2, 1600, { px: F.sent, w: 600, align: 'center', at: 8, maxW: CW });
-  else txt(X.mailSent, MX, 700, { px: F.sent, w: 600, at: 8, maxW: 720 });
 };
 
+// Mailings: eigene Folie, eine Brieftaube bringt den Brief (Phosphor bird + envelope, gefüllt)
+S.mail = () => {
+  const band = P ? 1010 : 650;
+  if (P) { countTxt('', 170, '', W / 2, 420, { px: 280, w: 900, align: 'center' }, 0, 1.5); txt(X.mailLab, W / 2, 640, { px: F.lab + 8, w: 600, align: 'center', at: 0 }); }
+  else { countTxt('', 170, '', W / 2, 250, { px: 250, w: 900, align: 'center' }, 0, 1.5); txt(X.mailLab, W / 2, 430, { px: F.lab + 8, w: 600, align: 'center', at: 0 }); }
+  // Taube fliegt von links zur Mitte (Schlag 0,5 → 3), schwebt dort mit dem Brief, fliegt im letzten Schlag rechts hinaus
+  const end = sc.bars * 4, u = .5 * inOutCubic(prog(tNow, bt(.5), bt(3))) + .5 * inOutCubic(prog(tNow, bt(end - 1.6), bt(end - .2))), sz = P ? 230 : 190, col = ink();
+  if (u > 0 && u < 1) {
+    const xAt = v => lerp(-sz, W + sz, v), yAt = v => band + Math.sin(v * Math.PI * 2.2) * (P ? 70 : 50) + Math.sin(tNow * 3) * 14;
+    // Flugspur aus Punkten
+    g.save(); g.fillStyle = col;
+    for (let k = 1; k < 26; k++) { const v = u - k * .012; if (v < 0) break; g.globalAlpha = .5 * (1 - k / 26); g.beginPath(); g.arc(xAt(v) - sz * .35, yAt(v) + sz * .12, 6, 0, 7); g.fill(); }
+    g.restore();
+    const x = xAt(u), y = yAt(u), flap = 1 + .1 * Math.sin(tNow * 2 * Math.PI * 5), tilt = Math.cos(u * Math.PI * 2.2) * .18;
+    g.save(); g.translate(x, y); g.rotate(-tilt);
+    g.save(); g.scale(sz / 256, sz / 256 * flap); g.translate(-128, -128); g.fillStyle = col; g.fill(FILL.bird); g.restore();
+    // Brief im Schnabel
+    g.save(); g.translate(sz * .5, sz * -.02); g.rotate(.12); g.scale(sz * .42 / 256, sz * .42 / 256); g.translate(-128, -128);
+    g.fillStyle = col; g.fill(FILL['envelope-simple']); g.restore();
+    g.restore();
+  }
+  if (P) txt(X.mailSent, W / 2, 1380, { px: F.sent + 4, w: 600, align: 'center', at: 3.5, maxW: CW });
+  else txt(X.mailSent, W / 2, 880, { px: F.sent + 4, w: 600, align: 'center', at: 3.5, maxW: 1400 });
+};
+
+// Quiz: Marke „Quiz“, Frage, Antworten A/B/C, Countdown 3-2-1, Auflösung. Story: globalThis.WRAPPED_QUIZ = gewählte Antwort.
+const QUIZ = { wait: 3, reveal: 6 };
 S.quiz = () => {
-  const q = P ? txt(X.quizQ, W / 2, 470, { px: 92, w: 900, align: 'center', at: 0, maxW: CW }) : txt(X.quizQ, W / 2, 260, { px: 84, w: 900, align: 'center', at: 0, maxW: 1400 });
+  const pick = globalThis.WRAPPED_QUIZ, rev = prog(tNow, bt(QUIZ.reveal), bt(QUIZ.reveal) + .3);
+  // Marke
+  { const tw = P ? 260 : 230, th = P ? 92 : 80, tx = W / 2 - tw / 2, ty = P ? 290 : 110, u = outBack(prog(tNow, bt(0), bt(0) + .35), 1.8);
+    if (u > 0) { g.save(); g.translate(W / 2, ty + th / 2); g.scale(u, u); rr(-tw / 2, -th / 2, tw, th, th / 2); g.fillStyle = '#000'; g.fill(); g.restore(); }
+    icon('question', tx + th * .62, ty + th / 2, th * .55, 0, '#fff'); txt(X.quizTag.toUpperCase(), tx + th * 1.05, ty + th / 2, { px: P ? 50 : 44, w: 900, at: 0, col: '#fff' }); }
+  if (P) txt(X.quizQ, W / 2, 500, { px: 88, w: 900, align: 'center', at: .3, maxW: CW }); else txt(X.quizQ, W / 2, 280, { px: 80, w: 900, align: 'center', at: .3, maxW: 1400 });
   X.quizA.forEach((v, i) => {
-    const at = 2 + i, right = i === X.quizRight, rev = prog(tNow, bt(8), bt(8) + .3);
-    const pw = P ? 560 : 400, ph = P ? 150 : 160, cx = P ? W / 2 : W / 2 + (i - 1) * 470, cy = P ? 1000 + i * 200 : 680;
+    const at = 1.5 + .5 * i, right = i === X.quizRight;
+    const pw = P ? 640 : 440, ph = P ? 150 : 150, cx = P ? W / 2 : W / 2 + (i - 1) * 500, cy = P ? 950 + i * 200 : 600;
     const u = outBack(prog(tNow, bt(at), bt(at) + .35), 1.6); if (u <= 0) return;
     const a = right ? 1 : 1 - .62 * rev;
     g.save(); g.globalAlpha *= a * clamp(u * 2); g.translate(cx, cy); g.scale(u, u);
-    rr(-pw / 2, -ph / 2, pw, ph, ph / 2); g.lineWidth = 4; g.strokeStyle = '#000'; g.stroke();
+    rr(-pw / 2, -ph / 2, pw, ph, ph / 2); g.fillStyle = 'rgba(255,255,255,.22)'; g.fill(); g.lineWidth = 4; g.strokeStyle = '#000'; g.stroke();
     if (right && rev > 0) { g.globalAlpha *= rev; g.fillStyle = '#000'; g.fill(); }
+    if (pick === i && rev > 0) { g.globalAlpha = rev; rr(-pw / 2 - 14, -ph / 2 - 14, pw + 28, ph + 28, ph / 2 + 14); g.lineWidth = 6; g.strokeStyle = '#fff'; g.stroke(); }
+    // Buchstabe im Kreis
+    g.globalAlpha = a * clamp(u * 2); g.beginPath(); g.arc(-pw / 2 + ph / 2, 0, ph * .32, 0, 7); g.fillStyle = right && rev > 0 ? '#fff' : '#000'; g.fill();
     g.restore();
     withA(a, () => {
-      if (right && rev > 0) {
-        withA(1 - rev, () => txt(String(v), cx, cy, { px: 96, w: 900, align: 'center', at }));
-        withA(rev, () => { txt(String(v), cx - 30, cy, { px: 96, w: 900, align: 'center', at, col: '#fff' }); icon('check', cx + 90, cy, 56, 8, PAL.green[0], BOLD.check); });
-      } else txt(String(v), cx, cy, { px: 96, w: 900, align: 'center', at });
+      const lx = cx - pw / 2 + ph / 2, wc = right && rev > 0;
+      txt(X.quizL[i], lx, cy, { px: 52, w: 900, align: 'center', at, col: wc ? '#000' : PAL.green[0] });
+      if (wc) { withA(1 - rev, () => txt(String(v), cx + 30, cy, { px: 96, w: 900, align: 'center', at }));
+        withA(rev, () => { txt(String(v), cx + 10, cy, { px: 96, w: 900, align: 'center', at, col: '#fff' }); icon('check', cx + 150, cy, 60, QUIZ.reveal, PAL.green[0], BOLD.check); }); }
+      else txt(String(v), cx + 30, cy, { px: 96, w: 900, align: 'center', at });
     });
-    if (u >= 1) reg(cx - pw / 2, cy - ph / 2, cx + pw / 2, cy + ph / 2, 'pill');
+    if (u >= 1) reg(cx - pw / 2, cy - ph / 2, cx + pw / 2, cy + ph / 2, 'pill', String(i));
   });
+  // Countdown (nur ohne Auswahl): Kreis, der sich leert, Zahl 3-2-1 je Schlag
+  if (pick == null) {
+    const ccx = W / 2, ccy = P ? 1600 : 860, R = P ? 90 : 72, c0 = bt(QUIZ.wait), c1 = bt(QUIZ.reveal);
+    const a = clamp(prog(tNow, c0, c0 + .2)) * (1 - prog(tNow, c1, c1 + .25));
+    if (a > 0) withA(a, () => {
+      g.save(); g.beginPath(); g.arc(ccx, ccy, R, 0, 7); g.fillStyle = '#000'; g.fill();
+      const f = clamp(1 - (tNow - c0) / (c1 - c0)); g.beginPath(); g.arc(ccx, ccy, R + 12, -Math.PI / 2, -Math.PI / 2 + f * Math.PI * 2); g.lineWidth = 8; g.strokeStyle = '#000'; g.stroke(); g.restore();
+      const n = 3 - Math.min(2, Math.floor((tNow - c0) / BEAT));
+      if (tNow >= c0) { g.save(); g.font = font(P ? 110 : 90, 900); g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.fillText(String(n), ccx, ccy + (P ? 110 : 90) * .33); g.restore(); }
+    });
+  }
 };
 
 S.webinar = () => {
   if (P) {
-    countTxt('>', 550, '', W / 2, 330, { px: F.num, w: 900, align: 'center' }, 0, 2); txt(X.webLab, W / 2, 520, { px: F.lab, w: 600, align: 'center', at: 0 });
-  } else { countTxt('>', 550, '', MX, 270, { px: F.num - 20, w: 900 }, 0, 2); txt(X.webLab, MX, 420, { px: F.lab, w: 600, at: 0 }); }
+    countTxt('> ', 550, '', W / 2, 330, { px: F.num, w: 900, align: 'center' }, 0, 1.5); txt(X.webLab, W / 2, 520, { px: F.lab, w: 600, align: 'center', at: 0 });
+  } else { countTxt('> ', 550, '', MX, 270, { px: F.num - 20, w: 900 }, 0, 1.5); txt(X.webLab, MX, 420, { px: F.lab, w: 600, at: 0 }); }
   const cols = 11, rowsN = 5, sz = P ? 66 : 54, pitch = P ? 78 : 66, gw = cols * pitch, gx = P ? (W - gw) / 2 : W - MX - gw, gy = P ? 650 : 330;
-  const tA = bt(3), tB = bt(4.5), hi = prog(tNow, bt(7.5), bt(7.5) + .4);
+  const tA = bt(1.5), tB = bt(3), hi = prog(tNow, bt(5), bt(5) + .4);
   for (let i = 0; i < 55; i++) {
     const cx = gx + (i % cols + .5) * pitch, cy = gy + (Math.floor(i / cols) + .5) * pitch, d = i / 55, t0 = lerp(tA, tB - .3, d);
     const u = outBack(prog(tNow, t0, t0 + .3), 1.8); if (u <= 0) continue;
@@ -258,81 +387,117 @@ S.webinar = () => {
   }
   if (tNow >= tB) reg(gx, gy, gx + gw, gy + rowsN * pitch, 'grid');
   if (P) {
-    txt(X.legend, W / 2, gy + rowsN * pitch + 60, { px: 42, w: 300, align: 'center', at: 4.5, maxW: CW });
-    txt('~300', W / 2, 1300, { px: 170, w: 900, align: 'center', at: 6.5 }); txt(X.liveLab, W / 2, 1450, { px: F.lab, w: 600, align: 'center', at: 6.5 });
+    txt(X.legend, W / 2, gy + rowsN * pitch + 60, { px: 42, w: 300, align: 'center', at: 3, maxW: CW });
+    txt('~ 300', W / 2, 1300, { px: 170, w: 900, align: 'center', at: 5 }); txt(X.liveLab, W / 2, 1450, { px: F.lab, w: 600, align: 'center', at: 5 });
   } else {
-    txt(X.legend, gx, gy + rowsN * pitch + 50, { px: 40, w: 300, at: 4.5, maxW: gw });
-    txt('~300', MX, 640, { px: 150, w: 900, at: 6.5 }); txt(X.liveLab, MX, 770, { px: F.lab, w: 600, at: 6.5 });
+    txt(X.legend, gx, gy + rowsN * pitch + 50, { px: 40, w: 300, at: 3, maxW: gw });
+    txt('~ 300', MX, 640, { px: 150, w: 900, at: 5 }); txt(X.liveLab, MX, 770, { px: F.lab, w: 600, at: 5 });
   }
 };
 
 S.podium = () => {
   if (P) { txt(X.podHead, W / 2, 260, { px: F.head, w: 900, align: 'center', at: 0 }); txt(X.podSub, W / 2, 360, { px: F.sub, w: 300, align: 'center', at: 0 }); }
   else { txt(X.podHead, MX, 180, { px: F.head, w: 900, at: 0 }); txt(X.podSub, MX, 270, { px: F.sub, w: 300, at: 0 }); }
-  const bw = P ? 270 : 230, gap = P ? 24 : 22, base = P ? 1120 : 930, hs = P ? [400, 290, 220] : [330, 240, 180];
+  const bw = P ? 250 : 230, gap = P ? 24 : 22, base = P ? 930 : 930, hs = P ? [300, 220, 160] : [330, 240, 180];
   const mid = P ? W / 2 : MX + (3 * bw + 2 * gap) / 2, xs = [mid, mid - bw - gap, mid + bw + gap];   // Platz 1 Mitte, 2 links, 3 rechts
-  const ats = [1.5, 1, .5], active = tNow < bt(3) ? -1 : tNow < bt(10) ? 0 : tNow < bt(13.5) ? 1 : 2;
+  const ats = [1.5, 1, .5];
   for (let k = 0; k < 3; k++) {
     const u = outCubic(prog(tNow, bt(ats[k]), bt(ats[k]) + .4)); if (u <= 0) continue;
-    const a = active < 0 || active === k ? 1 : .4, h = hs[k] * u;
-    withA(a, () => {
-      g.save(); rr(xs[k] - bw / 2, base - h, bw, h + 18, 18); g.fillStyle = '#000'; g.fill(); g.restore();
-      g.save(); g.beginPath(); g.rect(xs[k] - bw / 2, base - h, bw, h); g.clip();
-      txt(String(k + 1), xs[k], base - hs[k] + (P ? 100 : 85) + (hs[k] - h), { px: P ? 120 : 100, w: 900, align: 'center', col: PAL.orange[1], at: ats[k] }); g.restore();
-      countTxt('', X.podVals[k], '', xs[k], base - hs[k] - (P ? 64 : 56), { px: P ? 96 : 84, w: 900, align: 'center' }, ats[k], ats[k] + .9);
-    });
+    const h = hs[k] * u;
+    g.save(); rr(xs[k] - bw / 2, base - h, bw, h + 18, 18); g.fillStyle = '#000'; g.fill(); g.restore();
+    g.save(); g.beginPath(); g.rect(xs[k] - bw / 2, base - h, bw, h); g.clip();
+    txt(String(k + 1), xs[k], base - hs[k] + (P ? 95 : 85) + (hs[k] - h), { px: P ? 110 : 100, w: 900, align: 'center', col: PAL.orange[1], at: ats[k] }); g.restore();
+    countTxt('', X.podVals[k], '', xs[k], base - hs[k] - (P ? 60 : 56), { px: P ? 90 : 84, w: 900, align: 'center' }, ats[k], ats[k] + .9);
     if (u >= 1) reg(xs[k] - bw / 2, base - hs[k], xs[k] + bw / 2, base, 'block');
   }
-  // Titel einzeln, nacheinander (kein Text über Text): 1 ab Schlag 3, 2 ab 10, 3 ab 13
-  const T = [[3, 9.6], [10, 13.1], [13.5, 99]];
-  T.forEach(([a, b], k) => {
-    const o = 1 - prog(tNow, bt(b), bt(b) + .25); if (o <= 0) return;
-    withA(o, () => {
-      if (P) { txt(X.place(k + 1), W / 2, 1270, { px: 48, w: 300, align: 'center', at: a }); txt(X.webinars[k], W / 2, 1380, { px: 64, w: 900, align: 'center', at: a, maxW: CW }); }
-      else { txt(X.place(k + 1), 1130, 600, { px: 46, w: 300, at: a }); txt(X.webinars[k], 1130, 700, { px: 64, w: 900, at: a, maxW: 640 }); }
-    });
+  // Titel als Liste, schnell nacheinander
+  const lx = P ? MX : 1060, ly = P ? 1090 : 400, slot = P ? 235 : 210, tx = lx + (P ? 90 : 90), maxW = P ? W - MX - tx : W - MX - tx;
+  X.webinars.forEach((s, k) => {
+    const at = 2 + .5 * k, y = ly + k * slot;
+    txt(String(k + 1), lx, y, { px: P ? 80 : 76, w: 900, at });
+    txt(s, tx, y, { px: P ? 52 : 50, w: 600, at, maxW });
+  });
+};
+
+// Whitepaper: die drei Cover-Bilder von remira.com/de/ressourcen
+S.paper = () => {
+  if (P) txt(X.paperHead, MX, 300, { px: F.head + 8, w: 900, at: 0 }); else txt(X.paperHead, MX, 180, { px: F.head, w: 900, at: 0 });
+  X.papers.forEach(([s, f], i) => {
+    const at = 1 + i, img = IMG[f];
+    const iw = P ? 440 : 520, ih = Math.round(iw * 9 / 16);
+    const ix = P ? MX : MX + i * (iw + 30), iy = P ? 480 + i * 380 : 330;
+    const u = outBack(prog(tNow, bt(at), bt(at) + .4), 1.4);
+    if (u > 0) {
+      g.save(); g.globalAlpha *= clamp(u * 2); g.translate(ix + iw / 2, iy + ih / 2); g.scale(lerp(.85, 1, clamp(u)), lerp(.85, 1, clamp(u)));
+      g.shadowColor = 'rgba(0,0,0,.35)'; g.shadowBlur = 40; g.shadowOffsetY = 14; rr(-iw / 2, -ih / 2, iw, ih, 22); g.fillStyle = '#000'; g.fill(); g.shadowColor = 'transparent';
+      g.save(); rr(-iw / 2, -ih / 2, iw, ih, 22); g.clip(); g.drawImage(img, -iw / 2, -ih / 2, iw, ih); g.restore();
+      g.beginPath(); g.arc(-iw / 2 + 50, -ih / 2 + 50, 34, 0, 7); g.fillStyle = '#fff'; g.fill();
+      g.restore();
+      if (u >= 1) reg(ix, iy, ix + iw, iy + ih, 'img');
+    }
+    txt(String(i + 1), ix + 50, iy + 50, { px: 48, w: 900, align: 'center', at: at + .1, col: PAL.petrol[2] });
+    if (P) { const tx = ix + iw + 40, mw = W - MX - tx, n = wrap(s, 44, 600, mw).length; txt(s, tx, iy + ih / 2 - (n - 1) * 44 * 1.12 / 2, { px: 44, w: 600, at, maxW: mw }); }
+    else txt(s, ix, iy + ih + 70, { px: 44, w: 600, at, maxW: iw });
   });
 };
 
 S.linkedin = () => {
   const cy = P ? 560 : 300;
   icon('linkedin-logo', W / 2, cy, P ? 150 : 120, 0);
-  countTxt('>', 500000, '', W / 2, cy + (P ? 290 : 230), { px: P ? 210 : 200, w: 900, align: 'center' }, 0, 2);
+  countTxt('> ', 500000, '', W / 2, cy + (P ? 290 : 230), { px: P ? 210 : 200, w: 900, align: 'center' }, 0, 1.5);
   txt(X.liLab, W / 2, cy + (P ? 460 : 390), { px: F.lab, w: 600, align: 'center', at: 0 });
-  txt(X.liSent, W / 2, cy + (P ? 600 : 510), { px: F.sent, w: 600, align: 'center', at: 2.5 });
+  txt(X.liSent, W / 2, cy + (P ? 600 : 510), { px: F.sent, w: 600, align: 'center', at: 2 });
 };
 
+// LinkedIn-Posts als Beitragskarten (Absender REMIRA, Bildfläche mit Icon, Daumen + Zahl), danach die Torte
 S.posts = () => {
-  const o = 1 - prog(tNow, bt(8.5), bt(8.5) + .3);
+  const o = 1 - prog(tNow, bt(9.2), bt(9.2) + .3);
   withA(o, () => {
-    if (P) txt(X.postsHead, MX, 330, { px: F.head - 8, w: 900, at: 0, maxW: CW }); else txt(X.postsHead, W / 2, 190, { px: F.head, w: 900, align: 'center', at: 0 });
-    const cw = P ? CW : 1240, ch = P ? 230 : 160, cx0 = P ? MX : (W - cw) / 2, y0 = P ? 620 : 320, pitch = P ? 280 : 190;
-    X.posts.forEach(([name, pre, val], i) => {
-      const at = 1 + 1.5 * i, y = y0 + i * pitch, u = outBack(prog(tNow, bt(at), bt(at) + .4), 1.3); if (u <= 0) return;
-      g.save(); g.globalAlpha *= clamp(u * 2); g.translate(cx0 + cw / 2, y + ch / 2); g.scale(lerp(.92, 1, clamp(u)), lerp(.92, 1, clamp(u))); g.translate(-cx0 - cw / 2, -y - ch / 2);
-      rr(cx0, y, cw, ch, 26); g.fillStyle = 'rgba(255,255,255,.14)'; g.fill(); g.lineWidth = 2; g.strokeStyle = 'rgba(255,255,255,.45)'; g.stroke(); g.restore();
-      if (u >= 1) reg(cx0, y, cx0 + cw, y + ch, 'card');
-      const m = y + ch / 2;
-      txt(String(i + 1), cx0 + 40, m, { px: P ? 110 : 96, w: 900, at });
-      if (P) { txt(name, cx0 + 140, m - 42, { px: 50, w: 600, at, maxW: cw - 180 }); countTxt(pre, val, '', cx0 + 140, m + 52, { px: 72, w: 900 }, at, at + 1); }
-      else { txt(name, cx0 + 140, m, { px: 52, w: 600, at }); countTxt(pre, val, '', cx0 + cw - 40, m, { px: 80, w: 900, align: 'right' }, at, at + 1); }
+    if (P) txt(X.postsHead, MX, 290, { px: F.head - 8, w: 900, at: 0, maxW: CW }); else txt(X.postsHead, W / 2, 170, { px: F.head, w: 900, align: 'center', at: 0 });
+    X.posts.forEach(([name, val, ic, col], i) => {
+      const at = 1 + i;
+      const cw = P ? CW : 500, ch = P ? 400 : 680, cx0 = P ? MX : 150 + i * 560, cy0 = P ? 430 + i * 440 : 270;
+      const u = outBack(prog(tNow, bt(at), bt(at) + .4), 1.3); if (u <= 0) return;
+      // Karte + Bildfläche
+      const tw_ = P ? 320 : cw - 40, th_ = P ? ch - 40 : 300, tx_ = cx0 + 20, ty_ = cy0 + 20;
+      g.save(); g.globalAlpha *= clamp(u * 2); g.translate(cx0 + cw / 2, cy0 + ch / 2); g.scale(lerp(.92, 1, clamp(u)), lerp(.92, 1, clamp(u))); g.translate(-cx0 - cw / 2, -cy0 - ch / 2);
+      rr(cx0, cy0, cw, ch, 28); g.fillStyle = 'rgba(255,255,255,.14)'; g.fill(); g.lineWidth = 2; g.strokeStyle = 'rgba(255,255,255,.45)'; g.stroke();
+      const [l, m, d] = PAL[col], gr = g.createLinearGradient(tx_, ty_ + th_, tx_ + tw_, ty_); gr.addColorStop(0, d); gr.addColorStop(1, l);
+      rr(tx_, ty_, tw_, th_, 20); g.fillStyle = gr; g.fill();
+      g.restore();
+      if (u >= 1) reg(cx0, cy0, cx0 + cw, cy0 + ch, 'card');
+      icon(ic, tx_ + tw_ / 2, ty_ + th_ / 2, P ? 150 : 140, at, INK[col]);
+      // Platz-Plakette auf der Bildfläche
+      const bu = outBack(prog(tNow, bt(at) + .1, bt(at) + .4), 2);
+      if (bu > 0) { g.save(); g.beginPath(); g.arc(tx_ + 44, ty_ + 44, 30 * bu, 0, 7); g.fillStyle = '#000'; g.fill(); g.restore(); }
+      txt(String(i + 1), tx_ + 44, ty_ + 44, { px: 40, w: 900, align: 'center', at: at + .1, col: '#fff' });
+      // Kopf: Bildmarke + REMIRA
+      const hx = P ? tx_ + tw_ + 30 : cx0 + 30, hy = P ? cy0 + 62 : ty_ + th_ + 56, mw = P ? cx0 + cw - 30 - hx : cw - 60;
+      const au = prog(tNow, bt(at) + .1, bt(at) + .4);
+      if (au > 0) withA(au, () => { g.save(); g.beginPath(); g.arc(hx + 26, hy, 26, 0, 7); g.fillStyle = '#fff'; g.fill(); const mk = IMG['mark.png'], ms = 36; g.drawImage(mk, hx + 26 - ms / 2, hy - ms / 2, ms, ms * mk.height / mk.width); g.restore(); });
+      txt(X.postBy, hx + 66, hy - 12, { px: 34, w: 900, at: at + .1 }); txt(X.postKind, hx + 66, hy + 22, { px: 26, w: 300, at: at + .1 });
+      // Titel und Zahl
+      const ty2 = hy + (P ? 95 : 90);
+      txt(name, hx, ty2, { px: P ? 40 : 40, w: 600, at, maxW: mw });
+      const fy = P ? cy0 + ch - 58 : cy0 + ch - 56;
+      icon('thumbs-up', hx + 22, fy, 44, at + .2); countTxt('> ', val, '', hx + 62, fy, { px: 52, w: 900 }, at + .2, at + 1.2);
     });
   });
   const cy = P ? 820 : 400;
-  icon('cake', W / 2, cy - (P ? 200 : 170), P ? 150 : 120, 9);
-  txt(X.cake1, W / 2, cy, { px: P ? 108 : 110, w: 900, align: 'center', at: 9, maxW: CW });
-  txt(X.cake2, W / 2, cy + (P ? 290 : 170), { px: 64, w: 300, align: 'center', at: 10.5 });
+  icon('cake', W / 2, cy - (P ? 200 : 170), P ? 150 : 120, 9.6);
+  txt(X.cake1, W / 2, cy, { px: P ? 108 : 110, w: 900, align: 'center', at: 9.6, maxW: CW });
+  txt(X.cake2, W / 2, cy + (P ? 290 : 170), { px: 64, w: 300, align: 'center', at: 10.3 });
 };
 
 S.type = () => {
   if (P) {
     txt(X.typeLab, W / 2, 520, { px: 60, w: 300, align: 'center', at: 0 });
-    const r = txt(X.typeName, W / 2, 700, { px: 140, w: 900, align: 'center', at: .5, maxW: CW });
-    pills(X.tags, r.bottom + 170, [2.5, 3.5, 4.5, 5.5], 2);
+    const r = txt(X.typeName, W / 2, 700, { px: 140, w: 900, align: 'center', at: .5, maxW: CW, pop: true });
+    pills(X.tags, r.bottom + 170, [1.5, 2, 2.5, 3], 2);
   } else {
     txt(X.typeLab, W / 2, 260, { px: 56, w: 300, align: 'center', at: 0 });
-    txt(X.typeName, W / 2, 440, { px: 150, w: 900, align: 'center', at: .5 });
-    pills(X.tags, 700, [2.5, 3.5, 4.5, 5.5], 4);
+    txt(X.typeName, W / 2, 440, { px: 150, w: 900, align: 'center', at: .5, pop: true });
+    pills(X.tags, 700, [1.5, 2, 2.5, 3], 4);
   }
 };
 function pills(tags, y, ats, perRow) {
@@ -357,10 +522,10 @@ S.end = () => {
   txt(X.thanks2, lx, ly + lh + (P ? 290 : 275), { px: P ? 120 : 104, w: 900, align: 'center', at: 1.5 });
   // Kennzahlen-Karte, Zeile für Zeile
   const cx0 = P ? MX : 1000, cw = P ? CW : W - MX - 1000, cy0 = P ? 900 : 170, rowH = P ? 112 : 118, ch = rowH * 6 + 60;
-  const u = outCubic(prog(tNow, bt(3), bt(3) + .4));
+  const u = outCubic(prog(tNow, bt(1.6), bt(1.6) + .4));
   if (u > 0) { g.save(); g.globalAlpha *= u; rr(cx0, cy0, cw, ch, 32); g.fillStyle = 'rgba(255,255,255,.07)'; g.fill(); g.lineWidth = 2; g.strokeStyle = 'rgba(255,255,255,.28)'; g.stroke(); g.restore(); }
   X.card.forEach((parts, i) => {
-    const at = 3.5 + i * .75, y = cy0 + 30 + rowH * (i + .5), px = P ? 46 : 46;
+    const at = 2 + i * .5, y = cy0 + 30 + rowH * (i + .5), px = P ? 46 : 46;
     const d = outBack(prog(tNow, bt(at), bt(at) + .3), 2); if (d > 0) { g.save(); g.fillStyle = RINGC[i]; g.beginPath(); g.arc(cx0 + 52, y, 12 * d, 0, 7); g.fill(); g.restore(); }
     let x = cx0 + 92;
     parts.forEach((p, k) => { const w = k % 2 === 0 ? 900 : 300; txt(p, x, y, { px, w, at }); g.font = font(px, w); x += g.measureText(p).width; });

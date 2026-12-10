@@ -6,7 +6,7 @@ const { chromium } = createRequire(path.join(process.env.PLAYWRIGHT_DIR || proce
 const fmt = process.argv[2] || '9x16', step = Number(process.argv[3] || 1 / 15);
 const b = await chromium.launch(), p = await b.newPage(); const errs = [];
 p.on('pageerror', e => errs.push(e.message));
-await p.route('http://projekt.local/**', async r => { const f = path.resolve('.' + decodeURIComponent(new URL(r.request().url()).pathname)); const ty = { '.html': 'text/html', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.png': 'image/png' }[path.extname(f)] || 'application/octet-stream'; try { r.fulfill({ status: 200, contentType: ty, body: await readFile(f) }); } catch { r.fulfill({ status: 404, body: '' }); } });
+await p.route('http://projekt.local/**', async r => { const f = path.resolve('.' + decodeURIComponent(new URL(r.request().url()).pathname)); const ty = { '.html': 'text/html', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.png': 'image/png', '.jpg': 'image/jpeg' }[path.extname(f)] || 'application/octet-stream'; try { r.fulfill({ status: 200, contentType: ty, body: await readFile(f) }); } catch { r.fulfill({ status: 404, body: '' }); } });
 await p.goto(`http://projekt.local/src/index.html?variant=${fmt}&scale=0.25`);
 await p.waitForFunction(() => window.__ready, null, { timeout: 30000 });
 const { DURATION, W, H, SAFE } = await p.evaluate(async () => { const d = await import('./data.js'); return { DURATION: d.DURATION, W: d.W, H: d.H, SAFE: d.SAFE }; });
