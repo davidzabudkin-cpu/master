@@ -8,7 +8,7 @@ In der Cloud: `PLAYWRIGHT_DIR=/opt/node22/lib` vor die node-Befehle setzen. Loka
 ```
 python tools/beats.py ../musik/<song>.mp3 plan/beats.json            # BPM, Downbeats, Energie je Takt
 # → BPM in src/data.js eintragen, Refrain/Drop auf Szene „camp“ legen (Takt-Summe davor), Schnittbereiche wählen
-python tools/cut.py ../musik/<song>.mp3 plan/beats.json "1-20,29-53" 45 1.8 cache/audio/mix.wav
+python tools/cut.py ../musik/jonasblakewood-pop-upbeat-pop-upbeat-music-557611.mp3 plan/beats-jonas.json "1-39" 38 2.5 cache/audio/mix.wav   # v3: Song ungeschnitten
 python tools/master.py cache/audio/mix.wav cache/audio/master.wav     # −16 LUFS, Limiter, kein loudnorm
 node tools/check.mjs 9x16 0.1 && node tools/check.mjs 16x9 0.1      # Text über Text / Grafik, Safe Area 5 %, Lesezeit
 node tools/stills.mjs cache/stills 9x16 scenes 0.5                   # Standbild je Szene (kurz vor dem Wechsel)

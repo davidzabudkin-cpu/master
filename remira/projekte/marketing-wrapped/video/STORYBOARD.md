@@ -83,3 +83,8 @@ Szene 1 auf 2,5 Takte, Szene 4 und 9 auf 2,5 Takte, Szene 13 auf 2,5 Takte (= �
 - Whitepaper mit Cover-Bildern von remira.com/de/ressourcen; LinkedIn-Posts als Beitragskarten (Absender REMIRA, Icon-Fläche, Daumen + Zahl).
 - Bilder in `assets/web/`: Screenshots remira.com (10.12., nur Kopfbereich, keine Referenten-Fotos), Whitepaper-Mockups, Heroes (KI-Nachzeichnungen aus brand/heroes-hq), Bildmarke aus brand/logo-pack.
 - Offen: Platz 2 heißt jetzt „KI-Absatzprognose (Produktseite)“ (Link von David) – mit dem zuständigen Kollegen bestätigen.
+
+## Runde 3 (11.12., David) – v3
+- Musik: jonasblakewood „Upbeat Pop“ (120 BPM, 78,6 s), läuft ungeschnitten; Video 78,5 s (vorher 101,8 s).
+- Keine Pausen: Szenenlängen in Schlägen (`BEATS` in data.js), jede Folie endet direkt nach ihrer letzten Animation plus der knappsten Lesezeit (3 W/s + 0,8 s); Wechsel immer auf einem Schlag.
+- Held (zweiter Superhero) fliegt von unten ein, schwebt gut 1 s unter dem Satz (9:16) bzw. rechts daneben (16:9) und fliegt dann seitlich hinaus; Heldin fliegt etwas langsamer (1,5 s).

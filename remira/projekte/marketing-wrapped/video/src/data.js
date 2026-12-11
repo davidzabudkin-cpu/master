@@ -2,16 +2,18 @@
 // Alle Zeiten hängen am Beat-Raster: BPM und T0 (erste Eins im geschnittenen Song) kommen aus tools/beats.py → plan/beats.json.
 // Szenenlängen in Takten (4/4). Nach der Song-Messung hier anpassen, alles andere rechnet sich mit.
 export const FPS = 30;
-export const BPM = 120.01;       // gemessen: Hauptsong the_mountain „Upbeat Pop“ (tools/beats.py → plan/beats.json)
-export const T0 = 0.0;           // Video-t 0 = Eins von Takt 4 des Songs (Schnitt: tools/cut.py "4-14,16-40,33-47", Bass setzt auf Intro-Schlag 4 ein)
+export const BPM = 120.01;       // gemessen: jonasblakewood „Upbeat Pop“ (tools/beats.py → plan/beats-jonas.json), Runde 3
+export const T0 = 0.0;           // Video-t 0 = erste Eins des Songs (Song läuft ungeschnitten, tools/cut.py "1-39" 38 2.5)
 export const BEAT = 60 / BPM, BAR = 4 * BEAT;
 
 // Reihenfolge und Länge der Szenen (Takte)
-export const SCENES = [
-  ['intro', 4], ['leads', 3], ['web', 5], ['page3', 2], ['page2', 2], ['page1', 2], ['camp', 3], ['mail', 3], ['quiz', 3],
-  ['webinar', 3], ['podium', 4], ['paper', 4], ['linkedin', 2], ['posts', 4], ['type', 3], ['end', 3],
+// Länge je Szene in Schlägen (Runde 3: ohne Pausen, Szene endet direkt nach der letzten Animation + knappster Lesezeit)
+const BEATS = [
+  ['intro', 12], ['leads', 10], ['web', 17], ['page3', 6], ['page2', 6], ['page1', 6], ['camp', 8], ['mail', 10], ['quiz', 9],
+  ['webinar', 9], ['podium', 10], ['paper', 11], ['linkedin', 7], ['posts', 14], ['type', 7], ['end', 10],
 ];
-export const OUTRO = 1.8;        // Ausblende nach dem letzten Takt (s)
+export const SCENES = BEATS.map(([id, b]) => [id, b / 4]);   // in Takten (Brüche erlaubt, Wechsel immer auf einem Schlag)
+export const OUTRO = 2.5;        // Ausblende nach dem letzten Takt (s)
 const bars = SCENES.reduce((a, s) => a + s[1], 0);
 export const DURATION = Math.round((T0 + bars * BAR + OUTRO) * FPS) / FPS;
 

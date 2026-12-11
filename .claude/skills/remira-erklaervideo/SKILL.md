@@ -140,3 +140,4 @@ Vorlage: `remira/projekte/plattform-animation/` (Messung: `tools/measure.py`).
 - „Keiner checkt das Quiz“: Quiz braucht sichtbare Marke „QUIZ“, Antwort-Buchstaben A/B/C und Countdown 3-2-1 vor der Auflösung; in der HTML-Story wartet die Folie auf einen Tipp (Treffer über die Prüf-Boxen).
 - Rangliste mit Bildern (Whitepaper-Cover von remira.com/de/ressourcen, Post-Karten) statt reiner Textliste; Zeichensetzung: „> 490“, „~ 300“ mit Leerzeichen, „Top 3: …“ mit Doppelpunkt.
 - Der Renderer überschreibt keine Datei: alte Fassung als `-v1` sichern, dann die Hauptdatei löschen und neu rendern.
+- Runde 3 (David, 11.12.): Figuren, die „vorbeifliegen“, nie in 1 s durchs ganze Bild jagen: reinfliegen, ≥ 1 s sichtbar schweben, dann seitlich raus (nicht über Text). „Keine Pausen“ = Szenenlänge in Schlägen statt ganzen Takten; Musik muss dafür nicht geschnitten werden, Wechsel nur auf einen Schlag legen.

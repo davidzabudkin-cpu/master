@@ -144,6 +144,17 @@ function confetti(at) {
   g.restore();
 }
 // Held/Heldin fliegt durchs Bild (Original-Datei aus brand/heroes-hq, nur skaliert), mit kurzem Bewegungsschleier
+// Rein – kurz schweben – raus: (x0,y0) → (x1,y1) Schlag a→b, schwebt bis c, fliegt bis d nach (x2,y2)
+function swoop(img, [x0, y0], [x1, y1], [x2, y2], a, b, c, d, wpx, rot = 0) {
+  if (tNow < bt(a) || tNow > bt(d)) return;
+  const i = outCubic(prog(tNow, bt(a), bt(b))), o = prog(tNow, bt(c), bt(d)) ** 2, h = wpx * img.height / img.width;
+  const pos = (ii, oo) => [lerp(lerp(x0, x1, ii), x2, oo), lerp(lerp(y0, y1, ii), y2, oo) + Math.sin(tNow * 3.2) * 12 * (ii >= 1 ? 1 : ii)];
+  const moving = i < 1 || o > 0;
+  for (let k = moving ? 3 : 0; k >= 0; k--) {
+    const [x, y] = pos(Math.max(0, outCubic(prog(tNow - k * .03, bt(a), bt(b)))), Math.max(0, prog(tNow - k * .03, bt(c), bt(d)) ** 2));
+    g.save(); g.globalAlpha *= k ? .12 : 1; g.translate(x, y); g.rotate(rot); g.drawImage(img, -wpx / 2, -h / 2, wpx, h); g.restore();
+  }
+}
 function flyer(img, x0, y0, x1, y1, a, b, wpx, rot = 0) {
   const u = prog(tNow, bt(a), bt(b)); if (u <= 0 || u >= 1) return;
   const e = inOutCubic(u), h = wpx * img.height / img.width;
@@ -156,17 +167,19 @@ S.intro = () => {
   const lw = P ? 520 : 430, lh = lw * LOGO_AR, ly = P ? 470 : 150;
   confetti(4);
   // Held steigt hinter dem Text nach oben (rechts)
-  if (P) flyer(IMG['held.png'], W * .82, H + 500, W * .7, -600, 6, 8, 420, .12); else flyer(IMG['held.png'], W * .86, H + 450, W * .8, -500, 6, 8, 340, .12);
+  // Held: fliegt von unten herein, bleibt gut 1 s sichtbar unter/neben dem Satz stehen, steigt dann nach oben weg (Runde 3: vorher zu schnell)
+  if (P) swoop(IMG['held.png'], [W * .5, H + 450], [W * .5, 1480], [W + 500, 1250], 5.5, 7.5, 9.5, 11.5, 400, .04);
+  else swoop(IMG['held.png'], [W * .86, H + 400], [W * .86, 800], [W + 400, 250], 5.5, 7.5, 9.5, 11.5, 270, .04);
   withA(prog(tNow, .15, .9), () => { g.drawImage(LOGO, Math.round(W / 2 - lw / 2), ly, lw, lh); reg(W / 2 - lw / 2, ly, W / 2 + lw / 2, ly + lh, 'logo'); });
   const out1 = 1 - prog(tNow, bt(4.6), bt(4.6) + .3);
   withA(out1, () => {
     if (P) { txt(X.titleA, W / 2, 860, { px: 150, w: 900, align: 'center', at: 0 }); txt(X.titleB, W / 2, 1020, { px: 150, w: 900, align: 'center', at: .5 }); txt(X.sub, W / 2, 1210, { px: 64, w: 300, align: 'center', at: .25 }); }
     else { txt(X.titleA, W / 2, 440, { px: 150, w: 900, align: 'center', at: 0 }); txt(X.titleB, W / 2, 610, { px: 150, w: 900, align: 'center', at: .5 }); txt(X.sub, W / 2, 790, { px: 60, w: 300, align: 'center', at: .25 }); }
   });
-  if (P) { const r = txt(X.year1, W / 2, 900, { px: 112, w: 900, align: 'center', at: 5, maxW: CW, pop: true }); txt(X.year2, W / 2, r.bottom + 110, { px: 64, w: 300, align: 'center', at: 7.5 }); }
-  else { txt(X.year1, W / 2, 500, { px: 110, w: 900, align: 'center', at: 5, pop: true }); txt(X.year2, W / 2, 680, { px: 64, w: 300, align: 'center', at: 7.5 }); }
+  if (P) { const r = txt(X.year1, W / 2, 900, { px: 112, w: 900, align: 'center', at: 5, maxW: CW, pop: true }); txt(X.year2, W / 2, r.bottom + 110, { px: 64, w: 300, align: 'center', at: 6.5 }); }
+  else { txt(X.year1, W / 2, 500, { px: 110, w: 900, align: 'center', at: 5, pop: true }); txt(X.year2, W / 2, 680, { px: 64, w: 300, align: 'center', at: 6.5 }); }
   // Heldin fliegt vor allem quer durchs Bild und nimmt den Titel mit
-  if (P) flyer(IMG['heldin.png'], -500, 1150, W + 520, 820, 3.5, 5.6, 760); else flyer(IMG['heldin.png'], -520, 640, W + 520, 420, 3.5, 5.6, 700);
+  if (P) flyer(IMG['heldin.png'], -500, 1150, W + 520, 820, 3, 6, 760); else flyer(IMG['heldin.png'], -520, 640, W + 520, 420, 3, 6, 700);
 };
 
 S.leads = () => {
@@ -175,11 +188,11 @@ S.leads = () => {
   if (P) {
     countTxt('', 45, '', W / 2, 330, { px: F.num, w: 900, align: 'center' }, 0, 1.5); txt(X.custLab, W / 2, 520, { px: F.lab, w: 600, align: 'center', at: 0 });
     countTxt('> ', 490, ' ' + X.leadsLab, W / 2, 1600, { px: 96, w: 900, align: 'center' }, 1, 2.5);
-    txt(X.leadsSent, W / 2, 1715, { px: F.sent, w: 600, align: 'center', at: 4.5, maxW: CW });
+    txt(X.leadsSent, W / 2, 1715, { px: F.sent, w: 600, align: 'center', at: 3.5, maxW: CW });
   } else {
     countTxt('', 45, '', MX, 290, { px: F.num, w: 900 }, 0, 1.5); txt(X.custLab, MX, 440, { px: F.lab, w: 600, at: 0 });
     countTxt('> ', 490, ' ' + X.leadsLab, MX, 620, { px: 96, w: 900 }, 1, 2.5);
-    txt(X.leadsSent, MX, 770, { px: F.sent, w: 600, at: 4.5, maxW: 760 });
+    txt(X.leadsSent, MX, 770, { px: F.sent, w: 600, at: 3.5, maxW: 760 });
   }
   // Punkteraster (490 Leads) baut sich als Welle auf (Schlag 1 → 2,5); jeder elfte Punkt wird weiß (Schlag 3,5) = die 45 neuen Kunden
   const tA = bt(1), tB = bt(2.5), tW = bt(3.5);
@@ -232,33 +245,33 @@ function cursor(x, y, s = 1) {
 S.web = () => {
   const bx0 = MX, by0 = P ? 330 : 170, bw0 = P ? CW : 900, bh0 = P ? 820 : 740, cx = bx0 + bw0 / 2, cy = by0 + bh0 / 2 + 40;
   // ab Schlag 13,5: Zahlen weg, die REMIRA-Website erscheint im Fenster, Maus klickt auf „Zu unseren Lösungen“
-  const sT = 14, grow = inOutCubic(prog(tNow, bt(sT), bt(sT) + .6));
+  const sT = 13, grow = inOutCubic(prog(tNow, bt(sT), bt(sT) + .6));
   // 9:16: Fenster wächst nach unten; 16:9: Fenster wächst zur Bildmitte (Website groß)
   const bh = P ? lerp(bh0, 1290, grow) : lerp(bh0, 880, grow), bw = P ? bw0 : lerp(bw0, 1380, grow), bx = P ? bx0 : lerp(bx0, (W - 1380) / 2, grow), by = P ? by0 : lerp(by0, 100, grow);
   const img = IMG[P ? 'm-home.jpg' : 'd-home.jpg'], bar = P ? 86 : 78;
   const zoom = P ? 1 : (bh - bar) / (img.height * bw / img.width);   // 16:9: Bild füllt die Höhe (Seiten leicht beschnitten)
   const shotA = outCubic(prog(tNow, bt(sT) + .3, bt(sT) + .8));
   browser(bx, by, bw, bh, 0, { img, imgA: shotA, zoom });
-  const o1 = 1 - prog(tNow, bt(7.5), bt(7.5) + .3);
+  const o1 = 1 - prog(tNow, bt(7.2), bt(7.2) + .2);
   withA(o1, () => {
     countTxt('> ', 230000, '', cx, cy - 60, { px: P ? 190 : 170, w: 900, align: 'center' }, .5, 2);
     txt(X.viewsLab, cx, cy + 90, { px: F.lab, w: 600, align: 'center', at: .5 });
-    if (P) txt(X.viewsSent, W / 2, 1330, { px: F.sent, w: 600, align: 'center', at: 1.5, maxW: CW });
-    else txt(X.viewsSent, 1170, cy - 20, { px: F.sent, w: 600, at: 1.5, maxW: 600 });
+    if (P) txt(X.viewsSent, W / 2, 1330, { px: F.sent, w: 600, align: 'center', at: 1.2, maxW: CW });
+    else txt(X.viewsSent, 1170, cy - 20, { px: F.sent, w: 600, at: 1.2, maxW: 600 });
   });
   const o2 = 1 - prog(tNow, bt(sT), bt(sT) + .3);
   withA(o2, () => {
-    countTxt('> ', 5600, '', cx, cy - 60, { px: P ? 190 : 170, w: 900, align: 'center' }, 8, 9);
-    txt(X.convLab, cx, cy + 90, { px: F.lab, w: 600, align: 'center', at: 8 });
-    if (P) txt(X.convSent, W / 2, 1330, { px: F.sent, w: 600, align: 'center', at: 9, maxW: CW });
-    else txt(X.convSent, 1170, cy - 20, { px: F.sent, w: 600, at: 9, maxW: 600 });
+    countTxt('> ', 5600, '', cx, cy - 60, { px: P ? 190 : 170, w: 900, align: 'center' }, 7.5, 8.5);
+    txt(X.convLab, cx, cy + 90, { px: F.lab, w: 600, align: 'center', at: 7.5 });
+    if (P) txt(X.convSent, W / 2, 1330, { px: F.sent, w: 600, align: 'center', at: 8.5, maxW: CW });
+    else txt(X.convSent, 1170, cy - 20, { px: F.sent, w: 600, at: 8.5, maxW: 600 });
   });
   if (shotA >= 1) {
     // Knopf „Zu unseren Lösungen“ im Screenshot (Quellpixel), umgerechnet ins Fenster
     const s = bw / img.width * zoom, ox = bx + (bw - img.width * s) / 2, oy = by + bar;
     const btn = P ? [30, 908, 542, 1004] : [84, 736, 352, 786];
     const kx = ox + (btn[0] + btn[2]) / 2 * s, ky = oy + (btn[1] + btn[3]) / 2 * s;
-    const m = inOutCubic(prog(tNow, bt(15.2), bt(16.4))), click = bt(16.6);
+    const m = inOutCubic(prog(tNow, bt(14), bt(15.2))), click = bt(15.4);
     const px = lerp(bx + bw * .92, kx + 30, m), py = lerp(by + bh * .95, ky + 12, m);
     const press = tNow < click ? 1 : 1 - .15 * Math.sin(Math.PI * prog(tNow, click, click + .25));
     // Klick: Ring um den Knopf + Welle
@@ -268,7 +281,7 @@ S.web = () => {
       g.lineWidth = 5; g.strokeStyle = `rgba(255,255,255,${clamp(c * 3)})`; g.stroke();
       g.globalAlpha = 1 - c; g.beginPath(); g.arc(px - 30, py - 12, 20 + 90 * outCubic(c), 0, 7); g.lineWidth = 4; g.strokeStyle = '#fff'; g.stroke(); g.restore();
     }
-    if (tNow >= bt(15.2)) cursor(px, py, press);
+    if (tNow >= bt(14)) cursor(px, py, press);
   }
 };
 
@@ -326,12 +339,12 @@ S.mail = () => {
     g.fillStyle = col; g.fill(FILL['envelope-simple']); g.restore();
     g.restore();
   }
-  if (P) txt(X.mailSent, W / 2, 1380, { px: F.sent + 4, w: 600, align: 'center', at: 3.5, maxW: CW });
-  else txt(X.mailSent, W / 2, 880, { px: F.sent + 4, w: 600, align: 'center', at: 3.5, maxW: 1400 });
+  if (P) txt(X.mailSent, W / 2, 1380, { px: F.sent + 4, w: 600, align: 'center', at: 1.5, maxW: CW });
+  else txt(X.mailSent, W / 2, 880, { px: F.sent + 4, w: 600, align: 'center', at: 1.5, maxW: 1400 });
 };
 
 // Quiz: Marke „Quiz“, Frage, Antworten A/B/C, Countdown 3-2-1, Auflösung. Story: globalThis.WRAPPED_QUIZ = gewählte Antwort.
-const QUIZ = { wait: 3, reveal: 6 };
+const QUIZ = { wait: 3, reveal: 5.5 };
 S.quiz = () => {
   const pick = globalThis.WRAPPED_QUIZ, rev = prog(tNow, bt(QUIZ.reveal), bt(QUIZ.reveal) + .3);
   // Marke
@@ -367,7 +380,7 @@ S.quiz = () => {
     if (a > 0) withA(a, () => {
       g.save(); g.beginPath(); g.arc(ccx, ccy, R, 0, 7); g.fillStyle = '#000'; g.fill();
       const f = clamp(1 - (tNow - c0) / (c1 - c0)); g.beginPath(); g.arc(ccx, ccy, R + 12, -Math.PI / 2, -Math.PI / 2 + f * Math.PI * 2); g.lineWidth = 8; g.strokeStyle = '#000'; g.stroke(); g.restore();
-      const n = 3 - Math.min(2, Math.floor((tNow - c0) / BEAT));
+      const n = 3 - Math.min(2, Math.floor((tNow - c0) / ((c1 - c0) / 3)));
       if (tNow >= c0) { g.save(); g.font = font(P ? 110 : 90, 900); g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.fillText(String(n), ccx, ccy + (P ? 110 : 90) * .33); g.restore(); }
     });
   }
@@ -378,7 +391,7 @@ S.webinar = () => {
     countTxt('> ', 550, '', W / 2, 330, { px: F.num, w: 900, align: 'center' }, 0, 1.5); txt(X.webLab, W / 2, 520, { px: F.lab, w: 600, align: 'center', at: 0 });
   } else { countTxt('> ', 550, '', MX, 270, { px: F.num - 20, w: 900 }, 0, 1.5); txt(X.webLab, MX, 420, { px: F.lab, w: 600, at: 0 }); }
   const cols = 11, rowsN = 5, sz = P ? 66 : 54, pitch = P ? 78 : 66, gw = cols * pitch, gx = P ? (W - gw) / 2 : W - MX - gw, gy = P ? 650 : 330;
-  const tA = bt(1.5), tB = bt(3), hi = prog(tNow, bt(5), bt(5) + .4);
+  const tA = bt(1.5), tB = bt(3), hi = prog(tNow, bt(4.5), bt(4.5) + .4);
   for (let i = 0; i < 55; i++) {
     const cx = gx + (i % cols + .5) * pitch, cy = gy + (Math.floor(i / cols) + .5) * pitch, d = i / 55, t0 = lerp(tA, tB - .3, d);
     const u = outBack(prog(tNow, t0, t0 + .3), 1.8); if (u <= 0) continue;
@@ -387,11 +400,11 @@ S.webinar = () => {
   }
   if (tNow >= tB) reg(gx, gy, gx + gw, gy + rowsN * pitch, 'grid');
   if (P) {
-    txt(X.legend, W / 2, gy + rowsN * pitch + 60, { px: 42, w: 300, align: 'center', at: 3, maxW: CW });
-    txt('~ 300', W / 2, 1300, { px: 170, w: 900, align: 'center', at: 5 }); txt(X.liveLab, W / 2, 1450, { px: F.lab, w: 600, align: 'center', at: 5 });
+    txt(X.legend, W / 2, gy + rowsN * pitch + 60, { px: 42, w: 300, align: 'center', at: 2, maxW: CW });
+    txt('~ 300', W / 2, 1300, { px: 170, w: 900, align: 'center', at: 4.5 }); txt(X.liveLab, W / 2, 1450, { px: F.lab, w: 600, align: 'center', at: 4.5 });
   } else {
-    txt(X.legend, gx, gy + rowsN * pitch + 50, { px: 40, w: 300, at: 3, maxW: gw });
-    txt('~ 300', MX, 640, { px: 150, w: 900, at: 5 }); txt(X.liveLab, MX, 770, { px: F.lab, w: 600, at: 5 });
+    txt(X.legend, gx, gy + rowsN * pitch + 50, { px: 40, w: 300, at: 2, maxW: gw });
+    txt('~ 300', MX, 640, { px: 150, w: 900, at: 4.5 }); txt(X.liveLab, MX, 770, { px: F.lab, w: 600, at: 4.5 });
   }
 };
 
@@ -446,16 +459,16 @@ S.linkedin = () => {
   icon('linkedin-logo', W / 2, cy, P ? 150 : 120, 0);
   countTxt('> ', 500000, '', W / 2, cy + (P ? 290 : 230), { px: P ? 210 : 200, w: 900, align: 'center' }, 0, 1.5);
   txt(X.liLab, W / 2, cy + (P ? 460 : 390), { px: F.lab, w: 600, align: 'center', at: 0 });
-  txt(X.liSent, W / 2, cy + (P ? 600 : 510), { px: F.sent, w: 600, align: 'center', at: 2 });
+  txt(X.liSent, W / 2, cy + (P ? 600 : 510), { px: F.sent, w: 600, align: 'center', at: 1.2 });
 };
 
 // LinkedIn-Posts als Beitragskarten (Absender REMIRA, Bildfläche mit Icon, Daumen + Zahl), danach die Torte
 S.posts = () => {
-  const o = 1 - prog(tNow, bt(9.2), bt(9.2) + .3);
+  const o = 1 - prog(tNow, bt(8), bt(8) + .3);
   withA(o, () => {
     if (P) txt(X.postsHead, MX, 290, { px: F.head - 8, w: 900, at: 0, maxW: CW }); else txt(X.postsHead, W / 2, 170, { px: F.head, w: 900, align: 'center', at: 0 });
     X.posts.forEach(([name, val, ic, col], i) => {
-      const at = 1 + i;
+      const at = 1 + .9 * i;
       const cw = P ? CW : 500, ch = P ? 400 : 680, cx0 = P ? MX : 150 + i * 560, cy0 = P ? 430 + i * 440 : 270;
       const u = outBack(prog(tNow, bt(at), bt(at) + .4), 1.3); if (u <= 0) return;
       // Karte + Bildfläche
@@ -484,9 +497,9 @@ S.posts = () => {
     });
   });
   const cy = P ? 820 : 400;
-  icon('cake', W / 2, cy - (P ? 200 : 170), P ? 150 : 120, 9.6);
-  txt(X.cake1, W / 2, cy, { px: P ? 108 : 110, w: 900, align: 'center', at: 9.6, maxW: CW });
-  txt(X.cake2, W / 2, cy + (P ? 290 : 170), { px: 64, w: 300, align: 'center', at: 10.3 });
+  icon('cake', W / 2, cy - (P ? 200 : 170), P ? 150 : 120, 8.4);
+  txt(X.cake1, W / 2, cy, { px: P ? 108 : 110, w: 900, align: 'center', at: 8.4, maxW: CW });
+  txt(X.cake2, W / 2, cy + (P ? 290 : 170), { px: 64, w: 300, align: 'center', at: 8.4 });
 };
 
 S.type = () => {
